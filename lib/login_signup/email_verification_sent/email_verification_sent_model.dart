@@ -5,12 +5,6 @@ import 'package:flutter/material.dart';
 
 class EmailVerificationSentModel
     extends FlutterFlowModel<EmailVerificationSentWidget> {
-  ///  Local state fields for this page.
-
-  bool showSuccessText = false;
-
-  bool showRecentVerificationLink = true;
-
   @override
   void initState(BuildContext context) {}
 

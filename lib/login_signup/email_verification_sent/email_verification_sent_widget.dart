@@ -1,5 +1,5 @@
 import '';
-import '/auth/firebase_auth/auth_util.dart';
+import '/auth/firebase_auth/email_verification.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
@@ -24,6 +24,8 @@ class _EmailVerificationSentWidgetState
   late EmailVerificationSentModel _model;
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
+
+  bool _sending = false;
 
   @override
   void initState() {
@@ -101,7 +103,7 @@ class _EmailVerificationSentWidgetState
                               ),
                             ),
                             Text(
-                              'Email sent',
+                              'Verify your email',
                               style: FlutterFlowTheme.of(context)
                                   .displaySmall
                                   .override(
@@ -115,7 +117,7 @@ class _EmailVerificationSentWidgetState
                               padding: EdgeInsetsDirectional.fromSTEB(
                                   0.0, 12.0, 0.0, 24.0),
                               child: Text(
-                                'In a few minutes, you will receive a verification link. After that you can log in.',
+                                'Open the link we send to your email address, then come back here. It can take a few minutes, and it may land in spam.',
                                 textAlign: TextAlign.center,
                                 style: FlutterFlowTheme.of(context)
                                     .labelMedium
@@ -132,18 +134,27 @@ class _EmailVerificationSentWidgetState
                                   0.0, 40.0, 0.0, 0.0),
                               child: FFButtonWidget(
                                 onPressed: () async {
-                                  context.goNamed(
-                                    LoginWidget.routeName,
-                                    extra: <String, dynamic>{
-                                      kTransitionInfoKey: TransitionInfo(
-                                        hasTransition: true,
-                                        transitionType: PageTransitionType.fade,
-                                        duration: Duration(milliseconds: 0),
+                                  final verified = await checkEmailVerified();
+                                  if (!context.mounted) {
+                                    return;
+                                  }
+                                  if (verified == true) {
+                                    context.goNamed(DashboardWidget.routeName);
+                                    return;
+                                  }
+                                  ScaffoldMessenger.of(context)
+                                    ..hideCurrentSnackBar()
+                                    ..showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          verified == null
+                                              ? 'We could not check your email. Please try again.'
+                                              : 'Your email is not verified yet. Please open the link in the email first.',
+                                        ),
                                       ),
-                                    },
-                                  );
+                                    );
                                 },
-                                text: 'Login',
+                                text: 'I\'ve verified my email',
                                 options: FFButtonOptions(
                                   width: 370.0,
                                   height: 56.0,
@@ -168,113 +179,43 @@ class _EmailVerificationSentWidgetState
                                 ),
                               ),
                             ),
-
-                            // You will have to add an action on this rich text to go to your login page.
-                            if (_model.showRecentVerificationLink)
-                              Padding(
-                                padding: EdgeInsetsDirectional.fromSTEB(
-                                    0.0, 16.0, 0.0, 12.0),
-                                child: InkWell(
-                                  splashColor: Colors.transparent,
-                                  focusColor: Colors.transparent,
-                                  hoverColor: Colors.transparent,
-                                  highlightColor: Colors.transparent,
-                                  onTap: () async {
-                                    await authManager.sendEmailVerification();
-                                    _model.showSuccessText = true;
-                                    _model.showRecentVerificationLink = false;
-                                    safeSetState(() {});
-                                  },
-                                  child: RichText(
-                                    textScaler:
-                                        MediaQuery.of(context).textScaler,
-                                    text: TextSpan(
-                                      children: [
-                                        TextSpan(
-                                          text: 'Resent verification link',
-                                          style: FlutterFlowTheme.of(context)
-                                              .bodyMedium
-                                              .override(
-                                                fontFamily: 'Manrope',
-                                                color: Color(0xFF9B51E0),
-                                                fontSize: 14.0,
-                                                letterSpacing: 0.0,
-                                                fontWeight: FontWeight.normal,
-                                              ),
-                                        )
-                                      ],
-                                      style: FlutterFlowTheme.of(context)
-                                          .labelLarge
-                                          .override(
-                                            fontFamily: 'Manrope',
-                                            color: Color(0xFF555555),
-                                            letterSpacing: 0.0,
-                                          ),
-                                    ),
-                                  ),
+                            Padding(
+                              padding: EdgeInsetsDirectional.fromSTEB(
+                                  0.0, 16.0, 0.0, 0.0),
+                              child: TextButton(
+                                onPressed: _sending
+                                    ? null
+                                    : () async {
+                                        safeSetState(() => _sending = true);
+                                        await sendVerificationEmail(context);
+                                        safeSetState(() => _sending = false);
+                                      },
+                                child: Text(
+                                  'Resend verification link',
+                                  style: FlutterFlowTheme.of(context)
+                                      .bodyMedium
+                                      .override(
+                                        fontFamily: 'Manrope',
+                                        color: Color(0xFF9B51E0),
+                                        letterSpacing: 0.0,
+                                      ),
                                 ),
                               ),
-                            if (_model.showSuccessText)
-                              Row(
-                                mainAxisSize: MainAxisSize.max,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.done_rounded,
-                                    color: Colors.green,
-                                    size: 24.0,
-                                  ),
-
-                                  // You will have to add an action on this rich text to go to your login page.
-                                  Padding(
-                                    padding: EdgeInsetsDirectional.fromSTEB(
-                                        0.0, 16.0, 0.0, 12.0),
-                                    child: InkWell(
-                                      splashColor: Colors.transparent,
-                                      focusColor: Colors.transparent,
-                                      hoverColor: Colors.transparent,
-                                      highlightColor: Colors.transparent,
-                                      onTap: () async {
-                                        await authManager
-                                            .sendEmailVerification();
-                                      },
-                                      child: RichText(
-                                        textScaler:
-                                            MediaQuery.of(context).textScaler,
-                                        text: TextSpan(
-                                          children: [
-                                            TextSpan(
-                                              text: '',
-                                              style: TextStyle(),
-                                            ),
-                                            TextSpan(
-                                              text: 'Verification link resent',
-                                              style:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodyMedium
-                                                      .override(
-                                                        fontFamily: 'Manrope',
-                                                        color: Colors.green,
-                                                        fontSize: 14.0,
-                                                        letterSpacing: 0.0,
-                                                        fontWeight:
-                                                            FontWeight.normal,
-                                                      ),
-                                            )
-                                          ],
-                                          style: FlutterFlowTheme.of(context)
-                                              .labelLarge
-                                              .override(
-                                                fontFamily: 'Manrope',
-                                                color: Color(0xFF555555),
-                                                letterSpacing: 0.0,
-                                              ),
-                                        ),
-                                      ),
+                            ),
+                            TextButton(
+                              onPressed: () =>
+                                  context.goNamed(DashboardWidget.routeName),
+                              child: Text(
+                                'Verify later',
+                                style: FlutterFlowTheme.of(context)
+                                    .bodyMedium
+                                    .override(
+                                      fontFamily: 'Manrope',
+                                      color: Color(0xFF555555),
+                                      letterSpacing: 0.0,
                                     ),
-                                  ),
-                                ].divide(SizedBox(width: 8.0)),
                               ),
+                            ),
                           ],
                         ),
                       ),

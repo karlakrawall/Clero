@@ -21,6 +21,7 @@ import '/home/modal_bottom_sheet_recency_boeing/modal_bottom_sheet_recency_boein
 import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
+import '/login_signup/verify_email_reminder/verify_email_reminder_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:percent_indicator/percent_indicator.dart';
@@ -145,6 +146,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                         ),
                       ),
                     ),
+                    const VerifyEmailReminderWidget(),
                     Column(
                       mainAxisSize: MainAxisSize.max,
                       crossAxisAlignment: CrossAxisAlignment.center,

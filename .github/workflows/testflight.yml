@@ -1,0 +1,88 @@
+name: TestFlight
+
+# Builds the "Clero Staging" app and uploads it to TestFlight. It uses its own
+# app ID and Firebase project, so it can never replace the live Clero app.
+on:
+  push:
+    branches: [staging]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: 3.27.4
+  # Flutter passes FLUTTER_XCODE_* on to Xcode as build settings.
+  FLUTTER_XCODE_APP_ID_SUFFIX: .staging
+  FLUTTER_XCODE_APP_NAME_SUFFIX: " Staging"
+
+jobs:
+  upload:
+    name: Build and upload staging
+    runs-on: macos-26-intel
+    environment: testflight
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Use the staging Firebase project
+        run: |
+          plist=ios/config/staging/GoogleService-Info.plist
+          app_id=$(plutil -extract BUNDLE_ID raw "$plist")
+          project=$(plutil -extract PROJECT_ID raw "$plist")
+          if [ "$app_id" != "com.mycompany.clero.staging" ] || [ "$project" = "clero-nw3vi7" ]; then
+            echo "::error::$plist must belong to the staging app, not the live one."
+            exit 1
+          fi
+          cp "$plist" ios/Runner/GoogleService-Info.plist
+
+      - uses: subosito/flutter-action@1508160852fb97248640997f7cfb38da241df0ba # v2.9.1
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze --no-fatal-warnings --no-fatal-infos
+      - run: flutter test
+
+      # Signing happens in the upload step, so building needs no credentials.
+      - name: Build
+        run: >
+          flutter build ipa --release --no-codesign
+          --build-number="${{ github.run_number }}.${{ github.run_attempt }}"
+
+      - name: Check the app ID
+        run: |
+          app=build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = com.mycompany.clero.staging
+
+      - name: Sign and upload to TestFlight
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          key="$RUNNER_TEMP/key.p8"
+          trap 'rm -f "$key"' EXIT
+          (umask 077 && printf '%s' "$ASC_KEY_P8" > "$key")
+          options="$RUNNER_TEMP/ExportOptions.plist"
+          plutil -create xml1 "$options"
+          plutil -insert method -string app-store-connect "$options"
+          plutil -insert destination -string upload "$options"
+          plutil -insert signingStyle -string automatic "$options"
+          plutil -insert teamID -string "$APPLE_TEAM_ID" "$options"
+          plutil -insert manageAppVersionAndBuildNumber -bool false "$options"
+          xcodebuild -exportArchive \
+            -archivePath build/ios/archive/Runner.xcarchive \
+            -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist "$options" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$key" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"

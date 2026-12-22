@@ -53,5 +53,18 @@ jobs:
           cache: true
       - run: xcodebuild -version
       - run: flutter pub get --enforce-lockfile
-      # Compiles the release app without signing it. Nothing is uploaded.
-      - run: flutter build ios --release --no-codesign
+      # Compiles the staging app the way the TestFlight job does, but without
+      # signing it. Nothing is uploaded.
+      - name: Build the staging app
+        env:
+          FLUTTER_XCODE_APP_ID_SUFFIX: .staging
+          FLUTTER_XCODE_APP_NAME_SUFFIX: " Staging"
+        run: flutter build ipa --release --no-codesign
+      - name: Check the app IDs
+        run: |
+          plist=build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app/Info.plist
+          test "$(plutil -extract CFBundleIdentifier raw "$plist")" = com.mycompany.clero.staging
+          test "$(plutil -extract CFBundleDisplayName raw "$plist")" = "Clero Staging"
+          # Without the suffix, the app must keep the ID of the live app.
+          xcodebuild -project ios/Runner.xcodeproj -target Runner -configuration Release -showBuildSettings \
+            | grep -x ' *PRODUCT_BUNDLE_IDENTIFIER = com.mycompany.clero'

@@ -30,14 +30,19 @@ jobs:
         with:
           persist-credentials: false
 
-      # Fails within seconds, instead of after the build, if a secret is wrong.
-      - name: Check the Apple key
+      # Fails within seconds, instead of after the build, if a secret is
+      # wrong or the app is missing in App Store Connect.
+      - name: Check the Apple key and app
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: bash tools/write_apple_key.sh "$RUNNER_TEMP/check.p8" && rm -f "$RUNNER_TEMP/check.p8"
+        run: |
+          key="$RUNNER_TEMP/check.p8"
+          trap 'rm -f "$key"' EXIT
+          bash tools/write_apple_key.sh "$key"
+          python3 tools/check_app_store_connect.py "$key" com.mycompany.clero.staging
 
       - name: Use the staging Firebase project
         run: |

@@ -314,3 +314,24 @@ bool isMedicalDeadlineInFuture(String medicalDeadline) {
     return false; // Return false if date parsing fails
   }
 }
+
+String getMedicalStatusText(String medicalDeadline) {
+  // Same thresholds as the RGC status, with wording for the medical
+  final status = getRecencyStatusRGC(medicalDeadline);
+  return status == "RGC Required" ? "Medical Required" : status;
+}
+
+/// Years offered when entering a landing or RGC: this year and the two before.
+///
+/// An older [savedYear] is kept in the list so the picker still shows it.
+List<String> recentYearOptions(String? savedYear, {DateTime? now}) {
+  final currentYear = (now ?? DateTime.now()).year;
+  final years = {currentYear - 2, currentYear - 1, currentYear};
+
+  final saved = int.tryParse(savedYear ?? '');
+  if (saved != null) {
+    years.add(saved);
+  }
+
+  return (years.toList()..sort()).map((year) => year.toString()).toList();
+}

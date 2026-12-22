@@ -6,6 +6,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import '/flutter_flow/form_field_controller.dart';
 import '/custom_code/actions/index.dart' as actions;
+import '/flutter_flow/custom_functions.dart' as functions;
 import 'package:flutter/material.dart';
 import 'modal_bottom_sheet_add_r_g_c_model.dart';
 export 'modal_bottom_sheet_add_r_g_c_model.dart';
@@ -246,7 +247,8 @@ class _ModalBottomSheetAddRGCWidgetState
                               _model.yearValue ??= valueOrDefault(
                                   currentUserDocument?.lastYearRGC, ''),
                             ),
-                            options: ['2024', '2025', '2026'],
+                            options: functions.recentYearOptions(
+                                currentUserDocument?.lastYearRGC),
                             onChanged: (val) =>
                                 safeSetState(() => _model.yearValue = val),
                             width: double.infinity,

@@ -2229,7 +2229,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                                                     .getProgressBarWidth(
                                                         valueOrDefault(
                                                             currentUserDocument
-                                                                ?.recencyDateRGC,
+                                                                ?.medicalDeadline,
                                                             '')),
                                                 lineHeight: 8.0,
                                                 animation: true,
@@ -2238,7 +2238,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                                                     .getProgressBarColor(
                                                         valueOrDefault(
                                                             currentUserDocument
-                                                                ?.recencyDateRGC,
+                                                                ?.medicalDeadline,
                                                             '')),
                                                 backgroundColor:
                                                     Color(0xFFF7F7F7),

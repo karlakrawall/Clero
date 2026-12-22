@@ -8,8 +8,19 @@ import 'package:flutter/material.dart';
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
+/// Number of calendar days from [from] to [to], ignoring the time of day.
+///
+/// UTC dates are used so that a daylight saving change in between, which makes
+/// a local day 23 or 25 hours long, cannot shift the result.
+int _calendarDaysBetween(DateTime from, DateTime to) =>
+    DateTime.utc(to.year, to.month, to.day)
+        .difference(DateTime.utc(from.year, from.month, from.day))
+        .inDays;
+
+/// [now] is only passed by tests, to check the result on a given day.
 List<String> calculateRequestDeadline(String selectedDate, bool requestTypeFR,
-    bool requestTypeSTF, bool requestTypeLTF) {
+    bool requestTypeSTF, bool requestTypeLTF,
+    {DateTime? now}) {
   try {
     print("Selected Date: $selectedDate");
     print(
@@ -72,8 +83,8 @@ List<String> calculateRequestDeadline(String selectedDate, bool requestTypeFR,
       return ["Invalid Date", "N/A", "false", "N/A"];
     }
 
-    DateTime today = DateTime.now();
-    int daysRemaining = deadlineDate.difference(today).inDays + 1;
+    DateTime today = now ?? DateTime.now();
+    int daysRemaining = _calendarDaysBetween(today, deadlineDate);
 
     // **Check if the deadline has passed**
     if (daysRemaining < 0) {
@@ -89,7 +100,7 @@ List<String> calculateRequestDeadline(String selectedDate, bool requestTypeFR,
     String daysRemainingText;
     if (daysRemaining == 1) {
       daysRemainingText = "in 1 day";
-    } else if (daysRemaining < 1) {
+    } else if (daysRemaining == 0) {
       daysRemainingText = "Today";
     } else {
       daysRemainingText = "in $daysRemaining days";
@@ -101,7 +112,8 @@ List<String> calculateRequestDeadline(String selectedDate, bool requestTypeFR,
 
     if (requestTypeSTF) {
       DateTime submissionStartDate = DateTime(deadlineYear, deadlineMonth, 9);
-      int daysUntilSubmission = submissionStartDate.difference(today).inDays;
+      int daysUntilSubmission =
+          _calendarDaysBetween(today, submissionStartDate);
 
       if (daysRemaining >= 0) {
         // Ensure the deadline hasn't passed

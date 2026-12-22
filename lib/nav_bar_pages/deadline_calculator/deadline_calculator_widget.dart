@@ -796,7 +796,7 @@ class _DeadlineCalculatorWidgetState extends State<DeadlineCalculatorWidget> {
                                                       }
                                                       _model.selectedDate =
                                                           dateTimeFormat(
-                                                              "yMd",
+                                                              "d/M/y",
                                                               _model
                                                                   .datePicked);
                                                       _model.showWarningTextDate =

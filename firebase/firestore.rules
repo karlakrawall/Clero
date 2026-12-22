@@ -1,46 +1,48 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // Public, read-only
     match /deadlines/{document} {
-      allow create: if false;
       allow read: if true;
       allow write: if false;
-      allow delete: if false;
     }
-
-    match /users/{document} {
-      allow create: if request.auth.uid == request.resource.data.uid;
-      allow read: if request.auth.uid == resource.data.uid;
-      allow write: if request.auth.uid == resource.data.uid;
-      allow delete: if request.auth.uid == resource.data.uid;
-    }
-
     match /Events/{document} {
-      allow create: if false;
       allow read: if true;
       allow write: if false;
-      allow delete: if false;
     }
-
-    match /salary_tables/{document} {
-      allow create: if false;
-      allow read: if true;
-      allow write: if false;
-      allow delete: if false;
-    }
-
     match /flight_durations/{document} {
-      allow create: if false;
-      allow read: if false;
-      allow write: if false;
-      allow delete: if false;
-    }
-
-    match /user_flights/{document} {
-      allow create: if true;
       allow read: if true;
       allow write: if false;
-      allow delete: if false;
+    }
+
+    // Each user can reach only their own profile
+    match /users/{userId} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == userId;
+    }
+    match /users/{userId}/notifications/{notificationId} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == userId;
+    }
+
+    // Each user can reach only their own flight entries
+    match /user_flights/{document} {
+      allow read, delete: if request.auth != null
+        && resource.data.user_id == request.auth.uid;
+      allow create: if request.auth != null
+        && request.resource.data.user_id == request.auth.uid;
+      allow update: if request.auth != null
+        && resource.data.user_id == request.auth.uid
+        && request.resource.data.user_id == request.auth.uid;
+    }
+
+    // STILL TO FIX: any signed-in user can read every order
+    match /orders/{orderId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null
+        && request.auth.token.email == "firebase@flutterflow.io"
+        && request.auth.token.email_verified == true;
     }
   }
 }

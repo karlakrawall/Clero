@@ -3655,10 +3655,6 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
                                 ),
                               },
                             );
-
-                            await actions.deleteAllFlights(
-                              currentUserUid,
-                            );
                           },
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(50.0),
@@ -3759,10 +3755,6 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
                                 ),
                               },
                             );
-
-                            await actions.deleteAllFlights(
-                              currentUserUid,
-                            );
                           },
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(50.0),
@@ -3821,10 +3813,6 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
                                   duration: Duration(milliseconds: 0),
                                 ),
                               },
-                            );
-
-                            await actions.deleteAllFlights(
-                              currentUserUid,
                             );
                           },
                           child: ClipRRect(

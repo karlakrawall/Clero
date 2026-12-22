@@ -1,6 +1,7 @@
 import '';
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
+import '/backend/push_notifications/push_notifications.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -9,6 +10,7 @@ import '/home/modal_bottom_sheet_aircraft_type/modal_bottom_sheet_aircraft_type_
 import '/out_of_scope/modal_bottom_sheet_salary/modal_bottom_sheet_salary_widget.dart';
 import '/salary_calculator/modal_bottom_sheet_add_base_salary/modal_bottom_sheet_add_base_salary_widget.dart';
 import '/salary_calculator/modal_bottom_sheet_add_vacation_entitlement/modal_bottom_sheet_add_vacation_entitlement_widget.dart';
+import '/profile/notification_setting/notification_setting_widget.dart';
 import '/index.dart';
 import 'package:flutter/material.dart';
 import 'profile_model.dart';
@@ -1072,6 +1074,12 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                     ),
                                   ),
                                 ),
+                                if (pushNotifications != null &&
+                                    currentUserUid.isNotEmpty)
+                                  NotificationSettingWidget(
+                                    notifications: pushNotifications!,
+                                    uid: currentUserUid,
+                                  ),
                                 Container(
                                   width: double.infinity,
                                   height: 50.0,

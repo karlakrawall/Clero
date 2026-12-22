@@ -76,7 +76,7 @@ jobs:
         env:
           FLUTTER_XCODE_APP_ID_SUFFIX: .staging
           FLUTTER_XCODE_APP_NAME_SUFFIX: " Staging"
-        run: flutter build ipa --release --no-codesign
+        run: flutter build ipa --release --no-codesign --dart-define=PUSH_NOTIFICATIONS=true
       - name: Check the app IDs
         run: |
           plist=build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app/Info.plist
@@ -85,3 +85,8 @@ jobs:
           # Without the suffix, the app must keep the ID of the live app.
           xcodebuild -project ios/Runner.xcodeproj -target Runner -configuration Release -showBuildSettings \
             | grep -x ' *PRODUCT_BUNDLE_IDENTIFIER = com.mycompany.clero'
+
+      # An unsigned build has no entitlements, so without this step the
+      # signed app would not be allowed to receive push notifications.
+      - name: Add the push notification entitlement
+        run: bash tools/embed_entitlements.sh build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app

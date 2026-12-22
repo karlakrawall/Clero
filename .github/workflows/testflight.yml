@@ -54,12 +54,18 @@ jobs:
       - name: Build
         run: >
           flutter build ipa --release --no-codesign
+          --dart-define=PUSH_NOTIFICATIONS=true
           --build-number="${{ github.run_number }}.${{ github.run_attempt }}"
 
       - name: Check the app ID
         run: |
           app=build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app
           test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = com.mycompany.clero.staging
+
+      # An unsigned build has no entitlements, so without this step the
+      # signed app would not be allowed to receive push notifications.
+      - name: Add the push notification entitlement
+        run: bash tools/embed_entitlements.sh build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app
 
       - name: Sign and upload to TestFlight
         env:

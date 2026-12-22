@@ -10,7 +10,8 @@ import 'package:google_fonts/google_fonts.dart';
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  testWidgets('a picked date reaches the calculation as day/month/year',
+  testWidgets(
+      'the picked date reaches the calculation, and cancelling keeps it',
       (tester) async {
     tester.view.physicalSize = const Size(1200, 3000);
     tester.view.devicePixelRatio = 1;
@@ -50,7 +51,7 @@ void main() {
     // The 15th cannot be read as a month, and the 5th of March can, so both
     // are checked. Next year keeps every deadline in the future.
     final year = DateTime.now().year + 1;
-    Future<void> calculate(String typed) async {
+    Future<void> openDatePicker() async {
       final calendarIcon = find.byWidgetPredicate((w) =>
           w is Container &&
           w.decoration is BoxDecoration &&
@@ -60,14 +61,22 @@ void main() {
               .endsWith('calendar_month.png'));
       await tester.tap(calendarIcon);
       await tester.pumpAndSettle();
+    }
+
+    Future<void> pressCalculate() async {
+      await tester.tap(find.text('Calculate Deadline'));
+      await tester.pumpAndSettle();
+      expect(find.text('result page'), findsOneWidget);
+    }
+
+    Future<void> calculate(String typed) async {
+      await openDatePicker();
       await tester.tap(find.byIcon(Icons.edit_outlined));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).last, typed);
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Calculate Deadline'));
-      await tester.pumpAndSettle();
-      expect(find.text('result page'), findsOneWidget);
+      await pressCalculate();
     }
 
     await tester.tap(find.text('Flight Request'));
@@ -82,5 +91,15 @@ void main() {
     await calculate('05/03/$year');
     expect(result['selectedDate'], '3/5/$year');
     expect(result['requestDeadline'], '19.02.$year');
+
+    // Cancelling the date picker keeps the date chosen before.
+    router.pop();
+    await tester.pumpAndSettle();
+    await openDatePicker();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('3/5/$year'), findsOneWidget);
+    await pressCalculate();
+    expect(result['selectedDate'], '3/5/$year');
   });
 }

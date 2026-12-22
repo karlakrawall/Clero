@@ -30,6 +30,15 @@ jobs:
         with:
           persist-credentials: false
 
+      # Fails within seconds, instead of after the build, if a secret is wrong.
+      - name: Check the Apple key
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: bash tools/write_apple_key.sh "$RUNNER_TEMP/check.p8" && rm -f "$RUNNER_TEMP/check.p8"
+
       - name: Use the staging Firebase project
         run: |
           plist=ios/config/staging/GoogleService-Info.plist
@@ -70,7 +79,7 @@ jobs:
         run: |
           key="$RUNNER_TEMP/key.p8"
           trap 'rm -f "$key"' EXIT
-          (umask 077 && printf '%s' "$ASC_KEY_P8" > "$key")
+          bash tools/write_apple_key.sh "$key"
           options="$RUNNER_TEMP/ExportOptions.plist"
           plutil -create xml1 "$options"
           plutil -insert method -string app-store-connect "$options"

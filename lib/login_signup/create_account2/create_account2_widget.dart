@@ -1,5 +1,6 @@
 import '';
 import '/auth/firebase_auth/auth_util.dart';
+import '/auth/firebase_auth/email_verification.dart';
 import '/backend/backend.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -639,8 +640,15 @@ class _CreateAccount2WidgetState extends State<CreateAccount2Widget> {
                                           ),
                                         });
 
-                                        await authManager
-                                            .sendEmailVerification();
+                                        // The account exists by now, so go on
+                                        // even if the email fails. The link can
+                                        // be resent from the next page.
+                                        if (context.mounted) {
+                                          await sendVerificationEmail(
+                                            context,
+                                            confirmWhenSent: false,
+                                          );
+                                        }
 
                                         context.goNamedAuth(
                                           EmailVerificationSentWidget.routeName,

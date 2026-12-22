@@ -7,6 +7,11 @@
     {
       "source": "functions",
       "codebase": "functions"
+    },
+    {
+      "source": "scheduled-functions",
+      "codebase": "default",
+      "ignore": ["node_modules", ".git", "test", "*.log", "*.local"]
     }
   ],
   "storage": {

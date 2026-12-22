@@ -1,0 +1,31 @@
+const { initializeApp } = require("firebase-admin/app");
+const { getFirestore, Timestamp } = require("firebase-admin/firestore");
+const { onSchedule } = require("firebase-functions/v2/scheduler");
+
+const { updateCollection } = require("./update_collection");
+
+initializeApp();
+
+// Shortly after midnight, so that a passed date is replaced the next day.
+const daily = {
+  schedule: "every day 00:05",
+  timeZone: "Europe/Zurich",
+  retryCount: 3,
+};
+
+function run(collection, field) {
+  return updateCollection({
+    db: getFirestore(),
+    collection,
+    field,
+    now: new Date(),
+    toTimestamp: (date) => Timestamp.fromDate(date),
+  });
+}
+
+exports.updateMonthlyDeadlines = onSchedule(daily, () =>
+  run("deadlines", "deadline"),
+);
+
+// The collection name has a capital E. The app reads "Events".
+exports.updateMonthlyEvents = onSchedule(daily, () => run("Events", "date"));

@@ -24,3 +24,6 @@ coverage/
 *.keystore
 key.properties
 .env
+
+# Cloud Functions packages
+node_modules/

@@ -321,17 +321,18 @@ String getMedicalStatusText(String medicalDeadline) {
   return status == "RGC Required" ? "Medical Required" : status;
 }
 
-/// Years offered when entering a landing or RGC: this year and the two before.
-///
-/// An older [savedYear] is kept in the list so the picker still shows it.
-List<String> recentYearOptions(String? savedYear, {DateTime? now}) {
+/// Years offered when entering a landing or RGC: last year, this year and next.
+List<String> yearOptions({DateTime? now}) {
   final currentYear = (now ?? DateTime.now()).year;
-  final years = {currentYear - 2, currentYear - 1, currentYear};
+  return [currentYear - 1, currentYear, currentYear + 1]
+      .map((year) => year.toString())
+      .toList();
+}
 
-  final saved = int.tryParse(savedYear ?? '');
-  if (saved != null) {
-    years.add(saved);
-  }
-
-  return (years.toList()..sort()).map((year) => year.toString()).toList();
+/// The [savedYear] if the year list still offers it, otherwise empty.
+///
+/// Without this, an older saved year would be invisible in the picker but still
+/// be saved again together with a newly picked month.
+String initialYear(String? savedYear, {DateTime? now}) {
+  return yearOptions(now: now).contains(savedYear) ? savedYear! : '';
 }

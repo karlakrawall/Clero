@@ -8,21 +8,17 @@ String daysFromNow(int days) =>
     DateFormat('dd.MM.yyyy').format(DateTime.now().add(Duration(days: days)));
 
 void main() {
-  group('recentYearOptions', () {
-    test('offers the new year from 1 January 2027', () {
-      expect(recentYearOptions('', now: DateTime(2026, 12, 31)),
-          ['2024', '2025', '2026']);
-      expect(recentYearOptions('', now: DateTime(2027, 1, 1)),
-          ['2025', '2026', '2027']);
-    });
+  test('the year list is always last year, this year and next year', () {
+    expect(yearOptions(now: DateTime(2026, 12, 31)), ['2025', '2026', '2027']);
+    expect(yearOptions(now: DateTime(2027, 1, 1)), ['2026', '2027', '2028']);
+  });
 
-    test('keeps an older saved year without duplicating a recent one', () {
-      final now = DateTime(2027, 1, 1);
-      expect(recentYearOptions('2024', now: now),
-          ['2024', '2025', '2026', '2027']);
-      expect(recentYearOptions('2026', now: now), ['2025', '2026', '2027']);
-      expect(recentYearOptions(null, now: now), ['2025', '2026', '2027']);
-    });
+  test('a saved year is preselected only while the list offers it', () {
+    final now = DateTime(2027, 1, 1);
+    expect(initialYear('2026', now: now), '2026');
+    expect(initialYear('2025', now: now), '');
+    expect(initialYear('', now: now), '');
+    expect(initialYear(null, now: now), '');
   });
 
   test('a landing in 2027 gives the right expiry', () {

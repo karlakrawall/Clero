@@ -244,11 +244,10 @@ class _ModalBottomSheetAddRGCWidgetState
                           builder: (context) => FlutterFlowDropDown<String>(
                             controller: _model.yearValueController ??=
                                 FormFieldController<String>(
-                              _model.yearValue ??= valueOrDefault(
-                                  currentUserDocument?.lastYearRGC, ''),
+                              _model.yearValue ??= functions.initialYear(
+                                  currentUserDocument?.lastYearRGC),
                             ),
-                            options: functions.recentYearOptions(
-                                currentUserDocument?.lastYearRGC),
+                            options: functions.yearOptions(),
                             onChanged: (val) =>
                                 safeSetState(() => _model.yearValue = val),
                             width: double.infinity,

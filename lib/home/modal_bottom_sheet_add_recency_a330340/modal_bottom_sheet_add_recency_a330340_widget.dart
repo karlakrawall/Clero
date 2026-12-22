@@ -246,12 +246,10 @@ class _ModalBottomSheetAddRecencyA330340WidgetState
                           builder: (context) => FlutterFlowDropDown<String>(
                             controller: _model.dropDownValueController2 ??=
                                 FormFieldController<String>(
-                              _model.dropDownValue2 ??= valueOrDefault(
-                                  currentUserDocument?.lastLandingYearA330340,
-                                  ''),
+                              _model.dropDownValue2 ??= functions.initialYear(
+                                  currentUserDocument?.lastLandingYearA330340),
                             ),
-                            options: functions.recentYearOptions(
-                                currentUserDocument?.lastLandingYearA330340),
+                            options: functions.yearOptions(),
                             onChanged: (val) =>
                                 safeSetState(() => _model.dropDownValue2 = val),
                             width: double.infinity,

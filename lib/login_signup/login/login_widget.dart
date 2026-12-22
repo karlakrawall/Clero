@@ -609,32 +609,13 @@ class _LoginWidgetState extends State<LoginWidget> {
                                                 _model.passwordTextController
                                                     .text,
                                               );
-                                              if (user == null ||
-                                                  !context.mounted) {
+                                              if (user == null) {
                                                 return;
                                               }
 
-                                              // Check the user returned by the
-                                              // sign-in: the global currentUser
-                                              // is updated later, by a stream.
-                                              if (!user.emailVerified) {
-                                                // They stay signed in, because
-                                                // resending the link needs it.
-                                                ScaffoldMessenger.of(context)
-                                                    .showSnackBar(
-                                                  SnackBar(
-                                                    content: Text(
-                                                      'Please verify your email address before logging in.',
-                                                    ),
-                                                  ),
-                                                );
-                                                context.goNamedAuth(
-                                                    EmailVerificationSentWidget
-                                                        .routeName,
-                                                    context.mounted);
-                                                return;
-                                              }
-
+                                              // Unverified emails are allowed in
+                                              // for now: email verification is
+                                              // not fully set up yet.
                                               context.goNamedAuth(
                                                   DashboardWidget.routeName,
                                                   context.mounted);

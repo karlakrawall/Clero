@@ -54,11 +54,6 @@ void main() {
           path: DashboardWidget.routePath,
           builder: (_, __) => const Scaffold(body: Text('dashboard')),
         ),
-        GoRoute(
-          name: EmailVerificationSentWidget.routeName,
-          path: EmailVerificationSentWidget.routePath,
-          builder: (_, __) => const Scaffold(body: Text('verify email')),
-        ),
       ],
     );
     addTearDown(router.dispose);
@@ -91,16 +86,12 @@ void main() {
     expect(find.text(_emptyPasswordWarning), findsNothing);
   });
 
-  testWidgets('an unverified user is signed in but sent to verify the email',
+  testWidgets('an unverified user can log in while verification is not set up',
       (tester) async {
     auth.emailVerified = false;
     await logIn(tester);
 
-    expect(find.text('verify email'), findsOneWidget);
-    expect(find.text('dashboard'), findsNothing);
-    expect(find.text('Please verify your email address before logging in.'),
-        findsOneWidget);
-    expect(auth.currentUser, isNotNull);
+    expect(find.text('dashboard'), findsOneWidget);
   });
 
   testWidgets('empty fields show their warnings without signing in',

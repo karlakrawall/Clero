@@ -477,7 +477,7 @@ class _LoginWidgetState extends State<LoginWidget> {
                                                       .fromSTEB(
                                                           8.0, 0.0, 0.0, 0.0),
                                                   child: Text(
-                                                    'Incorrect password. Please try again.',
+                                                    'Please enter your password',
                                                     style: FlutterFlowTheme.of(
                                                             context)
                                                         .bodyMedium
@@ -581,48 +581,57 @@ class _LoginWidgetState extends State<LoginWidget> {
                                           ),
                                           child: FFButtonWidget(
                                             onPressed: () async {
-                                              await authManager.refreshUser();
-                                              await Future.wait([
-                                                Future(() async {
-                                                  if (!(/* NOT RECOMMENDED */ _model
-                                                          .emailAddressTextController
-                                                          .text ==
-                                                      'true')) {
-                                                    _model.showWarningTextEmail =
-                                                        true;
-                                                    safeSetState(() {});
-                                                    return;
-                                                  }
-                                                }),
-                                                Future(() async {
-                                                  if (!(/* NOT RECOMMENDED */ _model
-                                                          .passwordTextController
-                                                          .text ==
-                                                      'true')) {
-                                                    _model.showWarningTextPassword =
-                                                        true;
-                                                    safeSetState(() {});
-                                                    return;
-                                                  }
-                                                }),
-                                              ]);
-                                              if (currentUserEmailVerified) {
-                                                GoRouter.of(context)
-                                                    .prepareAuthEvent();
-
-                                                final user = await authManager
-                                                    .signInWithEmail(
-                                                  context,
+                                              _model.showWarningTextEmail =
                                                   _model
                                                       .emailAddressTextController
-                                                      .text,
+                                                      .text
+                                                      .trim()
+                                                      .isEmpty;
+                                              _model.showWarningTextPassword =
                                                   _model.passwordTextController
-                                                      .text,
+                                                      .text.isEmpty;
+                                              safeSetState(() {});
+                                              if (_model.showWarningTextEmail ||
+                                                  _model
+                                                      .showWarningTextPassword) {
+                                                return;
+                                              }
+
+                                              GoRouter.of(context)
+                                                  .prepareAuthEvent();
+
+                                              final user = await authManager
+                                                  .signInWithEmail(
+                                                context,
+                                                _model
+                                                    .emailAddressTextController
+                                                    .text,
+                                                _model.passwordTextController
+                                                    .text,
+                                              );
+                                              if (user == null ||
+                                                  !context.mounted) {
+                                                return;
+                                              }
+
+                                              // Check the user returned by the
+                                              // sign-in: the global currentUser
+                                              // is updated later, by a stream.
+                                              if (!user.emailVerified) {
+                                                // They stay signed in, because
+                                                // resending the link needs it.
+                                                ScaffoldMessenger.of(context)
+                                                    .showSnackBar(
+                                                  SnackBar(
+                                                    content: Text(
+                                                      'Please verify your email address before logging in.',
+                                                    ),
+                                                  ),
                                                 );
-                                                if (user == null) {
-                                                  return;
-                                                }
-                                              } else {
+                                                context.goNamedAuth(
+                                                    EmailVerificationSentWidget
+                                                        .routeName,
+                                                    context.mounted);
                                                 return;
                                               }
 

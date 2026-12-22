@@ -39,7 +39,8 @@ jobs:
 
   ios-build:
     name: iOS build
-    runs-on: macos-26
+    # GitHub's Apple silicon Macs were too busy to take this job.
+    runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7

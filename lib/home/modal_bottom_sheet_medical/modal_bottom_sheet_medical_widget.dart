@@ -126,7 +126,7 @@ class _ModalBottomSheetMedicalWidgetState
                             padding: EdgeInsetsDirectional.fromSTEB(
                                 12.0, 4.0, 12.0, 4.0),
                             child: Text(
-                              functions.getRecencyStatusRGC(valueOrDefault(
+                              functions.getMedicalStatusText(valueOrDefault(
                                   currentUserDocument?.medicalDeadline, '')),
                               style: FlutterFlowTheme.of(context)
                                   .bodyMedium

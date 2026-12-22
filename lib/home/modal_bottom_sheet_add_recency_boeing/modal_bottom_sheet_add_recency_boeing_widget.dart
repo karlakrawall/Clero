@@ -6,6 +6,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import '/flutter_flow/form_field_controller.dart';
 import '/custom_code/actions/index.dart' as actions;
+import '/flutter_flow/custom_functions.dart' as functions;
 import 'package:flutter/material.dart';
 import 'modal_bottom_sheet_add_recency_boeing_model.dart';
 export 'modal_bottom_sheet_add_recency_boeing_model.dart';
@@ -245,11 +246,10 @@ class _ModalBottomSheetAddRecencyBoeingWidgetState
                           builder: (context) => FlutterFlowDropDown<String>(
                             controller: _model.dropDownValueController2 ??=
                                 FormFieldController<String>(
-                              _model.dropDownValue2 ??= valueOrDefault(
-                                  currentUserDocument?.lastLandingYearBoeing,
-                                  ''),
+                              _model.dropDownValue2 ??= functions.initialYear(
+                                  currentUserDocument?.lastLandingYearBoeing),
                             ),
-                            options: ['2024', '2025', '2026'],
+                            options: functions.yearOptions(),
                             onChanged: (val) =>
                                 safeSetState(() => _model.dropDownValue2 = val),
                             width: double.infinity,

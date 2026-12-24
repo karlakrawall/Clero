@@ -216,6 +216,11 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
               'salaryPerBlockHours',
               ParamType.double,
             ),
+            entries: params.getParam(
+              'entries',
+              ParamType.DocumentReference,
+              isList: true,
+            ),
           ),
         ),
         FFRoute(

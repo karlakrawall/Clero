@@ -73,8 +73,7 @@ class _ResultWidgetState extends State<ResultWidget> {
     return CleroDetailPage(
       scaffoldKey: scaffoldKey,
       title: 'Result',
-      onBack: () =>
-          context.goWithoutAnimation(DeadlineCalculatorWidget.routeName),
+      onBack: () => context.closePage(DeadlineCalculatorWidget.routeName),
       children: [
         _deadline(),
         if (submissionOpens)

@@ -1,3 +1,4 @@
+import '/components/clero_loading.dart';
 import '';
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
@@ -385,11 +386,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
 
   Widget _loading() => const SizedBox(
         height: 110.0,
-        child: Center(
-          child: CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(CleroColors.violet),
-          ),
-        ),
+        child: CleroLoading(),
       );
 
   Widget _networkIcon(String url) => Container(

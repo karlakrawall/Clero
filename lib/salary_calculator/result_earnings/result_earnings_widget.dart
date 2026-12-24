@@ -1,3 +1,4 @@
+import '/components/clero_loading.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
 import '/components/clero_card.dart';
@@ -21,12 +22,16 @@ class ResultEarningsWidget extends StatefulWidget {
     this.vacationPayment,
     this.totalSalary,
     this.salaryPerBlockHours,
+    this.entries,
   });
 
   final double? totalFlightHours;
   final double? vacationPayment;
   final double? totalSalary;
   final double? salaryPerBlockHours;
+
+  /// The entries known when the page opens, shown until they are loaded.
+  final List<UserFlightsRecord>? entries;
 
   static String routeName = 'ResultEarnings';
   static String routePath = '/resultEarnings';
@@ -39,6 +44,11 @@ class _ResultEarningsWidgetState extends State<ResultEarningsWidget> {
   late ResultEarningsModel _model;
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
+
+  final _entriesStream = queryUserFlightsRecord(
+    queryBuilder: (userFlightsRecord) =>
+        userFlightsRecord.where('user_id', isEqualTo: currentUserUid),
+  );
 
   @override
   void initState() {
@@ -60,8 +70,7 @@ class _ResultEarningsWidgetState extends State<ResultEarningsWidget> {
     return CleroDetailPage(
       scaffoldKey: scaffoldKey,
       title: 'Result',
-      onBack: () =>
-          context.goWithoutAnimation(SalaryCalculationWidget.routeName),
+      onBack: () => context.closePage(SalaryCalculationWidget.routeName),
       action: CleroIconButton(
         icon: Icons.info_outline_rounded,
         label: 'About the salary calculation',
@@ -120,22 +129,11 @@ class _ResultEarningsWidgetState extends State<ResultEarningsWidget> {
       );
 
   Widget _blockHours() => StreamBuilder<List<UserFlightsRecord>>(
-        stream: queryUserFlightsRecord(
-          queryBuilder: (userFlightsRecord) =>
-              userFlightsRecord.where('user_id', isEqualTo: currentUserUid),
-        ),
+        stream: _entriesStream,
+        initialData: widget.entries,
         builder: (context, snapshot) => CleroCard(
           rows: [
-            if (!snapshot.hasData)
-              const Padding(
-                padding: EdgeInsets.all(16.0),
-                child: Center(
-                  child: CircularProgressIndicator(
-                    valueColor:
-                        AlwaysStoppedAnimation<Color>(CleroColors.violet),
-                  ),
-                ),
-              ),
+            if (!snapshot.hasData) const CleroLoading(),
             for (final entry
                 in snapshot.data?.byDateAdded ?? <UserFlightsRecord>[])
               CleroDetailRow(

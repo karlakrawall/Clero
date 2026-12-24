@@ -83,7 +83,7 @@ class _CreateAccount1WidgetState extends State<CreateAccount1Widget> {
           onPressed: () async {
             final email = _model.emailAddressTextController.text;
             if (functions.isValidSwissEmail(email)) {
-              context.goWithoutAnimation(
+              context.openPage(
                 CreateAccount2Widget.routeName,
                 queryParameters: {
                   'emailAddress': serializeParam(email, ParamType.String),

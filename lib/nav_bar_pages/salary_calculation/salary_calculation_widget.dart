@@ -1,3 +1,5 @@
+import '/components/clero_loading.dart';
+import '/components/clero_navigation.dart';
 import '';
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
@@ -72,13 +74,7 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
     return StreamBuilder<List<UserFlightsRecord>>(
       stream: _flightsStream,
       builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return Scaffold(
-            backgroundColor: CleroColors.background,
-            body: _loading(),
-          );
-        }
-        final flights = snapshot.data!;
+        final flights = snapshot.data;
 
         return CleroTabPage(
           scaffoldKey: scaffoldKey,
@@ -111,7 +107,7 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
             ),
             CleroSection(
               title: '2. Working Hours',
-              action: flights.isEmpty
+              action: flights == null || flights.isEmpty
                   ? null
                   : TextButton(
                       onPressed: () => actions.deleteAllFlights(currentUserUid),
@@ -184,7 +180,7 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
         ],
       );
 
-  Widget _calculateButton(List<UserFlightsRecord> flights) {
+  Widget _calculateButton(List<UserFlightsRecord>? flights) {
     final missing = [
       if (!isSalaryValueFilledIn(_baseSalary)) 'base salary',
       if (!isSalaryValueFilledIn(_vacation)) 'vacation entitlement',
@@ -207,13 +203,15 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
           ),
         CleroButton(
           text: 'Calculate Earnings',
-          onPressed: missing.isEmpty ? () => _calculateEarnings(flights) : null,
+          onPressed: missing.isEmpty && flights != null
+              ? () => _calculateEarnings(flights)
+              : null,
         ),
       ],
     );
   }
 
-  Widget _workingHours(List<UserFlightsRecord> flights) {
+  Widget _workingHours(List<UserFlightsRecord>? flights) {
     return CleroCard(
       rows: [
         Padding(
@@ -265,7 +263,10 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
                     ),
                 ]),
               ],
-              if (flights.isNotEmpty) _schedule(flights.byDateAdded),
+              if (flights == null)
+                const CleroLoading()
+              else if (flights.isNotEmpty)
+                _schedule(flights.byDateAdded),
             ],
           ),
         ),
@@ -297,16 +298,6 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
         ),
       );
 
-  Widget _loading() => const Center(
-        child: SizedBox(
-          width: 50.0,
-          height: 50.0,
-          child: CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(CleroColors.violet),
-          ),
-        ),
-      );
-
   Future<void> _calculateEarnings(List<UserFlightsRecord> flights) async {
     _model.totalFlightHours = await actions.sumFlightDurationsAsDouble(
       flights.map((e) => e.duration).toList(),
@@ -328,7 +319,7 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
       return;
     }
 
-    context.goNamed(
+    context.openPage(
       ResultEarningsWidget.routeName,
       queryParameters: {
         'totalFlightHours': serializeParam(
@@ -348,12 +339,7 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
           ParamType.double,
         ),
       }.withoutNulls,
-      extra: <String, dynamic>{
-        kTransitionInfoKey: TransitionInfo(
-          hasTransition: true,
-          transitionType: PageTransitionType.rightToLeft,
-        ),
-      },
+      extra: {'entries': flights},
     );
     safeSetState(() {});
   }

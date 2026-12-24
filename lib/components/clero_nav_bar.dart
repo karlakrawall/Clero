@@ -1,5 +1,5 @@
+import '/components/clero_navigation.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
-import '/flutter_flow/flutter_flow_util.dart';
 import '/index.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -86,16 +86,7 @@ class _Tab extends StatelessWidget {
         child: InkWell(
           onTap: isCurrent
               ? null
-              : () => context.goNamed(
-                    tab.routeName,
-                    extra: <String, dynamic>{
-                      kTransitionInfoKey: const TransitionInfo(
-                        hasTransition: true,
-                        transitionType: PageTransitionType.fade,
-                        duration: Duration(milliseconds: 0),
-                      ),
-                    },
-                  ),
+              : () => context.goWithoutAnimation(tab.routeName),
           child: SizedBox(
             height: 56.0,
             width: double.infinity,

@@ -42,6 +42,7 @@ class CleroExpirySheet extends StatelessWidget {
   Widget build(BuildContext context) => CleroSheet(
         icon: Icons.alarm_rounded,
         title: title,
+        closeText: 'Close',
         button: CleroButton(
           text: updateText,
           onPressed: () async {

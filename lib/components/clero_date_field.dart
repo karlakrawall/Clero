@@ -1,9 +1,10 @@
+import '/components/clero_sheet.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
 
 /// A white field that shows [date], with a calendar button that calls [onPick].
-class CleroDateField extends StatelessWidget {
+class CleroDateField extends StatefulWidget {
   const CleroDateField({
     super.key,
     this.label,
@@ -16,13 +17,30 @@ class CleroDateField extends StatelessWidget {
   final VoidCallback onPick;
 
   @override
+  State<CleroDateField> createState() => _CleroDateFieldState();
+}
+
+class _CleroDateFieldState extends State<CleroDateField> {
+  @override
+  void didUpdateWidget(CleroDateField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.date != oldWidget.date) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          const SheetEntryChanged().dispatch(context);
+        }
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (label != null)
+          if (widget.label != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(4.0, 0.0, 4.0, 8.0),
-              child: Text(label!, style: CleroText.bodySemiBold),
+              child: Text(widget.label!, style: CleroText.bodySemiBold),
             ),
           Container(
             constraints: const BoxConstraints(minHeight: 64.0),
@@ -35,7 +53,7 @@ class CleroDateField extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    dateTimeFormat("d/M/y", date),
+                    dateTimeFormat("d/M/y", widget.date),
                     style: CleroText.body,
                   ),
                 ),
@@ -54,7 +72,7 @@ class CleroDateField extends StatelessWidget {
           borderRadius: BorderRadius.circular(12.0),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: onPick,
+            onTap: widget.onPick,
             child: SizedBox(
               width: 44.0,
               height: 44.0,

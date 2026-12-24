@@ -24,6 +24,16 @@ class CleroButton extends StatelessWidget {
         textColor = CleroColors.violet,
         borderColor = Colors.transparent;
 
+  /// The second button beside a main one.
+  const CleroButton.soft({
+    super.key,
+    required this.text,
+    required this.onPressed,
+    this.showSpinner = true,
+  })  : color = CleroColors.noticeTint,
+        textColor = CleroColors.violet,
+        borderColor = Colors.transparent;
+
   /// The second button on a violet page.
   const CleroButton.outlined({
     super.key,

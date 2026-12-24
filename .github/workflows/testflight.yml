@@ -64,6 +64,9 @@ jobs:
       - run: flutter analyze --no-fatal-warnings --no-fatal-infos
       - run: flutter test
 
+      - name: Download the iOS packages
+        run: bash tools/install_pods.sh
+
       # Signing happens in the upload step, so building needs no credentials.
       - name: Build
         run: >

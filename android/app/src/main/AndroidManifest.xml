@@ -58,6 +58,11 @@
             android:name="flutterEmbedding"
             android:value="2" />
 
+        <!-- No push token is created until the user turns notifications on. -->
+        <meta-data
+            android:name="firebase_messaging_auto_init_enabled"
+            android:value="false" />
+
 
 
     </application>

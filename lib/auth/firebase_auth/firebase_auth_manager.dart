@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../auth_manager.dart';
 
 import '/backend/backend.dart';
+import '/backend/push_notifications/push_notifications.dart';
 import 'anonymous_auth.dart';
 import 'apple_auth.dart';
 import 'email_auth.dart';
@@ -55,8 +56,16 @@ class FirebaseAuthManager extends AuthManager
   FirebasePhoneAuthManager phoneAuthManager = FirebasePhoneAuthManager();
 
   @override
-  Future signOut() {
-    return FirebaseAuth.instance.signOut();
+  Future signOut() async {
+    await _stopPushNotifications();
+    await FirebaseAuth.instance.signOut();
+  }
+
+  Future<void> _stopPushNotifications() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid != null) {
+      await pushNotifications?.unregister(uid);
+    }
   }
 
   @override
@@ -66,6 +75,8 @@ class FirebaseAuthManager extends AuthManager
         print('Error: delete user attempted with no logged in user!');
         return;
       }
+      // Must come first, because it needs the user to be logged in.
+      await _stopPushNotifications();
       await currentUser?.delete();
     } on FirebaseAuthException catch (e) {
       if (e.code == 'requires-recent-login') {

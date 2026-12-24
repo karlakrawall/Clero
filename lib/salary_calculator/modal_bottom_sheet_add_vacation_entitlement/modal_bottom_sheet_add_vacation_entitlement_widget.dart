@@ -2,10 +2,10 @@ import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
 import '/components/clero_button.dart';
 import '/components/clero_sheet.dart';
-import '/components/clero_text_field.dart';
 import '/components/clero_text_link.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/profile/modal_bottom_sheet_get_vacation_entitlement/modal_bottom_sheet_get_vacation_entitlement_widget.dart';
+import '/salary_calculator/salary_fields.dart';
 import 'package:flutter/material.dart';
 import 'modal_bottom_sheet_add_vacation_entitlement_model.dart';
 export 'modal_bottom_sheet_add_vacation_entitlement_model.dart';
@@ -63,16 +63,10 @@ class _ModalBottomSheetAddVacationEntitlementWidgetState
           },
         ),
         children: [
-          CleroTextField(
-            label: 'Vacation Entitlement in %',
-            hint: '12.00',
+          VacationEntitlementField(
             controller: _model.vacationEntitlementTextFieldTextController,
             focusNode: _model.vacationEntitlementTextFieldFocusNode,
             autofocus: true,
-            textInputAction: TextInputAction.done,
-            keyboardType: TextInputType.number,
-            maxLength: 5,
-            inputFormatters: [_model.vacationEntitlementTextFieldMask],
           ),
           Align(
             alignment: AlignmentDirectional.centerStart,

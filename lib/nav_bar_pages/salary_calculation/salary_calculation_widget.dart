@@ -4,7 +4,6 @@ import '/backend/backend.dart';
 import '/components/clero_amount_row.dart';
 import '/components/clero_button.dart';
 import '/components/clero_card.dart';
-import '/components/clero_expiry_row.dart';
 import '/components/clero_icon_button.dart';
 import '/components/clero_nav_bar.dart';
 import '/components/clero_sheet.dart';
@@ -16,6 +15,8 @@ import '/salary_calculator/modal_bottom_sheet_add_base_salary/modal_bottom_sheet
 import '/salary_calculator/modal_bottom_sheet_add_block_hours/modal_bottom_sheet_add_block_hours_widget.dart';
 import '/salary_calculator/modal_bottom_sheet_add_sick_days/modal_bottom_sheet_add_sick_days_widget.dart';
 import '/salary_calculator/modal_bottom_sheet_add_vacation_entitlement/modal_bottom_sheet_add_vacation_entitlement_widget.dart';
+import '/salary_calculator/salary_details_form.dart';
+import '/salary_calculator/salary_fields.dart';
 import '/custom_code/actions/index.dart' as actions;
 import '/index.dart';
 import 'package:flutter/material.dart';
@@ -126,47 +127,68 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
               child: _workingHours(flights),
             ),
           ],
-          button: CleroButton(
-            text: 'Calculate Earnings',
-            onPressed: () => _calculateEarnings(flights),
+          button: AuthUserStreamWidget(
+            builder: (context) => _calculateButton(flights),
           ),
         );
       },
     );
   }
 
+  String get _baseSalary => currentUserDocument?.baseSalary ?? '';
+
+  String get _vacation => currentUserDocument?.vacationeEntitlement ?? '';
+
   Widget _salary() {
-    final baseSalary = valueOrDefault(currentUserDocument?.baseSalary, '');
-    final vacation =
-        valueOrDefault(currentUserDocument?.vacationeEntitlement, '');
+    final hasBaseSalary = isSalaryValueFilledIn(_baseSalary);
+    final hasVacation = isSalaryValueFilledIn(_vacation);
     return CleroCard(
       rows: [
-        if (baseSalary != '')
+        if (hasBaseSalary)
           CleroAmountRow(
             title: 'Base Salary',
-            amount: baseSalary,
+            amount: _baseSalary,
             unit: 'CHF',
             onEdit: () => _openSheet(ModalBottomSheetAddBaseSalaryWidget()),
           ),
-        if (vacation != '')
+        if (hasVacation)
           CleroAmountRow(
             title: 'Vacation Entitlement',
-            amount: vacation,
+            amount: _vacation,
             unit: '%',
             onEdit: () =>
                 _openSheet(ModalBottomSheetAddVacationEntitlementWidget()),
           ),
-        if (baseSalary == '' || baseSalary == '""')
-          CleroAddRow(
-            title: 'Add your base salary',
-            onTap: () => _openSheet(ModalBottomSheetAddBaseSalaryWidget()),
+        if (!hasBaseSalary || !hasVacation)
+          SalaryDetailsForm(
+            needsBaseSalary: !hasBaseSalary,
+            needsVacation: !hasVacation,
           ),
-        if (vacation == '' || vacation == '0')
-          CleroAddRow(
-            title: 'Add your vacation entitelment',
-            onTap: () =>
-                _openSheet(ModalBottomSheetAddVacationEntitlementWidget()),
+      ],
+    );
+  }
+
+  Widget _calculateButton(List<UserFlightsRecord> flights) {
+    final missing = [
+      if (!isSalaryValueFilledIn(_baseSalary)) 'base salary',
+      if (!isSalaryValueFilledIn(_vacation)) 'vacation entitlement',
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (missing.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12.0),
+            child: Text(
+              'Save your ${missing.join(' and ')} first.',
+              textAlign: TextAlign.center,
+              style: CleroText.caption,
+            ),
           ),
+        CleroButton(
+          text: 'Calculate Earnings',
+          onPressed: missing.isEmpty ? () => _calculateEarnings(flights) : null,
+        ),
       ],
     );
   }
@@ -266,73 +288,54 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
       );
 
   Future<void> _calculateEarnings(List<UserFlightsRecord> flights) async {
-    var _shouldSetState = false;
-    _model.warningTextSalary = true;
-    _model.warningTextVacation = true;
-    safeSetState(() {});
-    if ((valueOrDefault(currentUserDocument?.vacationeEntitlement, '') != '') ||
-        (valueOrDefault(currentUserDocument?.vacationeEntitlement, '') !=
-            '0')) {
-      if ((valueOrDefault(currentUserDocument?.baseSalary, '') != '') ||
-          (valueOrDefault(currentUserDocument?.baseSalary, '') != '\"\"')) {
-        _model.totalFlightHours = await actions.sumFlightDurationsAsDouble(
-          flights.map((e) => e.duration).toList(),
-        );
-        _shouldSetState = true;
-        _model.salaryForBlockHours = await actions.calculateSalaryForBlockHours(
-          _model.totalFlightHours!,
-          valueOrDefault(currentUserDocument?.baseSalary, ''),
-        );
-        _shouldSetState = true;
-        _model.vacationPayment = await actions.calculateVacationPayment(
-          _model.totalFlightHours!,
-          valueOrDefault(currentUserDocument?.baseSalary, ''),
-          valueOrDefault(currentUserDocument?.vacationeEntitlement, ''),
-        );
-        _shouldSetState = true;
-        _model.totalSalary = await actions.calculateTotalSalary(
-          _model.salaryForBlockHours!,
-          _model.vacationPayment!,
-        );
-        _shouldSetState = true;
-
-        context.goNamed(
-          ResultEarningsWidget.routeName,
-          queryParameters: {
-            'totalFlightHours': serializeParam(
-              _model.totalFlightHours,
-              ParamType.double,
-            ),
-            'vacationPayment': serializeParam(
-              _model.vacationPayment,
-              ParamType.double,
-            ),
-            'totalSalary': serializeParam(
-              _model.totalSalary,
-              ParamType.double,
-            ),
-            'salaryPerBlockHours': serializeParam(
-              _model.salaryForBlockHours,
-              ParamType.double,
-            ),
-          }.withoutNulls,
-          extra: <String, dynamic>{
-            kTransitionInfoKey: TransitionInfo(
-              hasTransition: true,
-              transitionType: PageTransitionType.rightToLeft,
-            ),
-          },
-        );
-      } else {
-        if (_shouldSetState) safeSetState(() {});
-        return;
-      }
-    } else {
-      if (_shouldSetState) safeSetState(() {});
+    _model.totalFlightHours = await actions.sumFlightDurationsAsDouble(
+      flights.map((e) => e.duration).toList(),
+    );
+    _model.salaryForBlockHours = await actions.calculateSalaryForBlockHours(
+      _model.totalFlightHours!,
+      _baseSalary,
+    );
+    _model.vacationPayment = await actions.calculateVacationPayment(
+      _model.totalFlightHours!,
+      _baseSalary,
+      _vacation,
+    );
+    _model.totalSalary = await actions.calculateTotalSalary(
+      _model.salaryForBlockHours!,
+      _model.vacationPayment!,
+    );
+    if (!mounted) {
       return;
     }
 
-    if (_shouldSetState) safeSetState(() {});
+    context.goNamed(
+      ResultEarningsWidget.routeName,
+      queryParameters: {
+        'totalFlightHours': serializeParam(
+          _model.totalFlightHours,
+          ParamType.double,
+        ),
+        'vacationPayment': serializeParam(
+          _model.vacationPayment,
+          ParamType.double,
+        ),
+        'totalSalary': serializeParam(
+          _model.totalSalary,
+          ParamType.double,
+        ),
+        'salaryPerBlockHours': serializeParam(
+          _model.salaryForBlockHours,
+          ParamType.double,
+        ),
+      }.withoutNulls,
+      extra: <String, dynamic>{
+        kTransitionInfoKey: TransitionInfo(
+          hasTransition: true,
+          transitionType: PageTransitionType.rightToLeft,
+        ),
+      },
+    );
+    safeSetState(() {});
   }
 }
 

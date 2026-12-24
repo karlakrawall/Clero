@@ -2,8 +2,8 @@ import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
 import '/components/clero_button.dart';
 import '/components/clero_sheet.dart';
-import '/components/clero_text_field.dart';
 import '/flutter_flow/flutter_flow_util.dart';
+import '/salary_calculator/salary_fields.dart';
 import 'package:flutter/material.dart';
 import 'modal_bottom_sheet_add_base_salary_model.dart';
 export 'modal_bottom_sheet_add_base_salary_model.dart';
@@ -58,15 +58,10 @@ class _ModalBottomSheetAddBaseSalaryWidgetState
           },
         ),
         children: [
-          CleroTextField(
-            label: 'Base Salary',
-            hint: '4021',
+          BaseSalaryField(
             controller: _model.blockHoursTextController,
             focusNode: _model.blockHoursFocusNode,
             autofocus: true,
-            textInputAction: TextInputAction.done,
-            keyboardType: TextInputType.number,
-            maxLength: 4,
           ),
         ],
       );

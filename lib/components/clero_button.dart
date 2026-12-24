@@ -3,7 +3,7 @@ import '/flutter_flow/flutter_flow_widgets.dart';
 import 'package:flutter/material.dart';
 
 /// The main button of a page. It shows a spinner until [onPressed] is done,
-/// unless [showSpinner] is false.
+/// unless [showSpinner] is false. Without [onPressed] it is grey.
 class CleroButton extends StatelessWidget {
   const CleroButton({
     super.key,
@@ -61,6 +61,8 @@ class CleroButton extends StatelessWidget {
           height: 54.0,
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           color: color,
+          disabledColor: CleroColors.line,
+          disabledTextColor: CleroColors.slate,
           textStyle: CleroText.button.copyWith(color: textColor),
           elevation: 0.0,
           borderSide: BorderSide(color: borderColor, width: 1.5),

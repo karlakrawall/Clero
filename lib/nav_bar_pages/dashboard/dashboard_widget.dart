@@ -193,7 +193,6 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                 icon: Icons.info_outline_rounded,
                 label: 'About aircraft recency',
                 color: Colors.white,
-                fill: CleroColors.highlightOnViolet,
                 onPressed: () => _openSheet(
                   ModalBottomSheetAircraftTypeWidget(
                     requestTypeOutput: '',

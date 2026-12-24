@@ -1,31 +1,48 @@
 import '/components/clero_button.dart';
+import '/components/clero_columns.dart';
 import '/components/clero_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import 'package:flutter/material.dart';
 
-/// Opens [sheet] from the bottom. It is as high as its content, up to 90% of
-/// the screen above the keyboard. Swiping down or tapping outside closes it.
-Future<void> showCleroSheet(BuildContext context, Widget sheet) =>
-    showModalBottomSheet(
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      context: context,
-      builder: (context) {
-        final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-        return GestureDetector(
-          onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-          child: Padding(
-            padding: EdgeInsets.only(bottom: keyboard),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: (MediaQuery.sizeOf(context).height - keyboard) * 0.9,
-              ),
-              child: sheet,
-            ),
+/// Opens [sheet] from the bottom, or in the middle of a tablet. It is as high
+/// as its content, up to 90% of the screen above the keyboard. Tapping outside
+/// closes it, and so does swiping down from the bottom.
+Future<void> showCleroSheet(BuildContext context, Widget sheet) {
+  Widget build(BuildContext context) {
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    return GestureDetector(
+      onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+      child: Padding(
+        padding: EdgeInsets.only(bottom: keyboard),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: (MediaQuery.sizeOf(context).height - keyboard) * 0.9,
           ),
-        );
-      },
+          child: sheet,
+        ),
+      ),
     );
+  }
+
+  if (isTabletSize(context)) {
+    return showDialog(
+      context: context,
+      useRootNavigator: false,
+      builder: (context) => Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560.0),
+          child: build(context),
+        ),
+      ),
+    );
+  }
+  return showModalBottomSheet(
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    context: context,
+    builder: build,
+  );
+}
 
 /// Tells the [CleroSheet] around a field that the user changed the field. Text
 /// fields don't need it.
@@ -72,6 +89,9 @@ class _CleroSheetState extends State<CleroSheet> {
       setState(() => _hasEntry = true);
     }
   }
+
+  /// Whether it is in the middle of a tablet, and not at the bottom.
+  bool get _isCentered => ModalRoute.of(context) is DialogRoute;
 
   Future<void> _close() => Navigator.maybePop(context);
 
@@ -125,7 +145,7 @@ class _CleroSheetState extends State<CleroSheet> {
           child: GestureDetector(
             // Swiping down closes the sheet without asking the PopScope, so
             // take over the swipe while there is something to lose.
-            onVerticalDragEnd: _hasEntry
+            onVerticalDragEnd: _hasEntry && !_isCentered
                 ? (details) {
                     if ((details.primaryVelocity ?? 0.0) > 0.0) {
                       _close();
@@ -134,8 +154,9 @@ class _CleroSheetState extends State<CleroSheet> {
                 : null,
             child: Material(
               color: CleroColors.background,
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(24.0)),
+              borderRadius: _isCentered
+                  ? BorderRadius.circular(24.0)
+                  : const BorderRadius.vertical(top: Radius.circular(24.0)),
               clipBehavior: Clip.antiAlias,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -155,18 +176,19 @@ class _CleroSheetState extends State<CleroSheet> {
         height: widget.hasCross ? 60.0 : 28.0,
         child: Stack(
           children: [
-            Align(
-              alignment: Alignment.topCenter,
-              child: Container(
-                width: 40.0,
-                height: 4.0,
-                margin: const EdgeInsets.only(top: 10.0),
-                decoration: BoxDecoration(
-                  color: CleroColors.airportBorder,
-                  borderRadius: BorderRadius.circular(2.0),
+            if (!_isCentered)
+              Align(
+                alignment: Alignment.topCenter,
+                child: Container(
+                  width: 40.0,
+                  height: 4.0,
+                  margin: const EdgeInsets.only(top: 10.0),
+                  decoration: BoxDecoration(
+                    color: CleroColors.airportBorder,
+                    borderRadius: BorderRadius.circular(2.0),
+                  ),
                 ),
               ),
-            ),
             if (widget.hasCross)
               PositionedDirectional(
                 top: 12.0,
@@ -186,7 +208,7 @@ class _CleroSheetState extends State<CleroSheet> {
           16.0,
           0.0,
           16.0,
-          16.0 + MediaQuery.viewPaddingOf(context).bottom,
+          _isCentered ? 24.0 : 16.0 + MediaQuery.viewPaddingOf(context).bottom,
         ),
         child: Center(
           heightFactor: 1.0,

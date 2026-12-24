@@ -93,6 +93,8 @@ class _ResultEarningsWidgetState extends State<ResultEarningsWidget> {
       ),
       children: [
         CleroSection(title: 'Block hours', child: _blockHours()),
+      ],
+      sideChildren: [
         CleroSection(
           title: 'Estimated Salary',
           child: CleroCard.violet(

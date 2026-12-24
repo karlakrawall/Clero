@@ -6,6 +6,7 @@ import '/backend/backend.dart';
 import '/components/clero_amount_row.dart';
 import '/components/clero_button.dart';
 import '/components/clero_card.dart';
+import '/components/clero_columns.dart';
 import '/components/clero_icon_button.dart';
 import '/components/clero_nav_bar.dart';
 import '/components/clero_sheet.dart';
@@ -105,6 +106,11 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
               ),
               child: AuthUserStreamWidget(builder: (context) => _salary()),
             ),
+          ],
+          // The wider side has room for all buttons in one row.
+          sideBySideFrom: 1100.0,
+          isSideWider: true,
+          sideSections: [
             CleroSection(
               title: '2. Working Hours',
               action: flights == null || flights.isEmpty
@@ -113,6 +119,10 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
                       onPressed: () => actions.deleteAllFlights(currentUserUid),
                       style: TextButton.styleFrom(
                         minimumSize: const Size(44.0, 44.0),
+                        // As high as the header beside it on a tablet.
+                        tapTargetSize: isTabletSize(context)
+                            ? MaterialTapTargetSize.shrinkWrap
+                            : null,
                         padding: const EdgeInsets.symmetric(horizontal: 4.0),
                       ),
                       child: Text(
@@ -219,7 +229,7 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _sidewaysRow([
+              _buttonRow([
                 _CategoryButton(
                   text: 'Add flights',
                   isSelected: _model.addFlights,
@@ -254,14 +264,17 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
               ]),
               if (_model.addFlights) ...[
                 const SizedBox(height: 12.0),
-                _sidewaysRow([
-                  for (final airport in _airports)
-                    _AirportButton(
-                      airport: airport,
-                      onTap: () =>
-                          actions.addUserFlights(currentUserUid, airport),
-                    ),
-                ]),
+                _buttonRow(
+                  [
+                    for (final airport in _airports)
+                      _AirportButton(
+                        airport: airport,
+                        onTap: () =>
+                            actions.addUserFlights(currentUserUid, airport),
+                      ),
+                  ],
+                  minWidth: 96.0,
+                ),
               ],
               if (flights == null)
                 const CleroLoading()
@@ -274,11 +287,41 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
     );
   }
 
-  Widget _sidewaysRow(List<Widget> buttons) => SingleChildScrollView(
+  /// Scrolls sideways on a phone. A tablet has room for all [buttons], in
+  /// columns of the same width if they have a [minWidth].
+  Widget _buttonRow(List<Widget> buttons, {double? minWidth}) {
+    const gap = 8.0;
+    if (!isTabletSize(context)) {
+      return SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
-        child: Row(children: buttons.divide(const SizedBox(width: 8.0))),
+        child: Row(children: buttons.divide(const SizedBox(width: gap))),
       );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          double? width;
+          if (minWidth != null) {
+            final scaled = MediaQuery.textScalerOf(context).scale(minWidth);
+            final columns = (constraints.maxWidth + gap) ~/ (scaled + gap);
+            // Rounded down, so that the last one of a row still fits.
+            width =
+                ((constraints.maxWidth + gap) / columns - gap).floorToDouble();
+          }
+          return Wrap(
+            spacing: gap,
+            runSpacing: gap,
+            children: [
+              for (final button in buttons)
+                SizedBox(width: width, child: button),
+            ],
+          );
+        },
+      ),
+    );
+  }
 
   Widget _schedule(List<UserFlightsRecord> entries) => Container(
         margin: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 0.0),
@@ -368,6 +411,7 @@ class _CategoryButton extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 58.0),
             padding: const EdgeInsets.symmetric(horizontal: 12.0),
             child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
                   isSelected ? Icons.remove_rounded : Icons.add_rounded,
@@ -411,6 +455,7 @@ class _AirportButton extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 48.0),
             padding: const EdgeInsets.fromLTRB(11.0, 0.0, 14.0, 0.0),
             child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 const Icon(
                   Icons.add_rounded,

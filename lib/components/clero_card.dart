@@ -77,3 +77,33 @@ class CleroCard extends StatelessWidget {
         ),
       );
 }
+
+/// A row in a card with a name on the left and its value on the right.
+class CleroDetailRow extends StatelessWidget {
+  const CleroDetailRow(this.name, this.value, {super.key});
+
+  final String name;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        constraints: const BoxConstraints(minHeight: 56.0),
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+        child: Row(
+          children: [
+            Text(
+              name,
+              style: CleroText.body.copyWith(color: CleroColors.slate),
+            ),
+            const SizedBox(width: 12.0),
+            Expanded(
+              child: Text(
+                value,
+                textAlign: TextAlign.end,
+                style: CleroText.bodyBold,
+              ),
+            ),
+          ],
+        ),
+      );
+}

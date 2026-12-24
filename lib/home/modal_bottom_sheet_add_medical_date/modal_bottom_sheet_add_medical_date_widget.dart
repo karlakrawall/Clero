@@ -58,11 +58,10 @@ class _ModalBottomSheetAddMedicalDateWidgetState
       firstDate: DateTime(1900),
       lastDate: DateTime(2050),
     );
-    if (picked != null) {
-      _model.datePicked = picked;
-    } else if (_model.datePicked != null) {
-      _model.datePicked = getCurrentTimestamp;
+    if (picked == null) {
+      return;
     }
+    _model.datePicked = picked;
     _model.birthdayIsSet = true;
     _model.vacationEntitlementOP = false;
     safeSetState(() {});

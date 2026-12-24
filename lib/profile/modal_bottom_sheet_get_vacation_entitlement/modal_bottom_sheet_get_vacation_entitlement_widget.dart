@@ -79,11 +79,10 @@ class _ModalBottomSheetGetVacationEntitlementWidgetState
       firstDate: DateTime(1900),
       lastDate: getCurrentTimestamp,
     );
-    if (picked != null) {
-      _model.datePicked1 = picked;
-    } else if (_model.datePicked1 != null) {
-      _model.datePicked1 = getCurrentTimestamp;
+    if (picked == null) {
+      return;
     }
+    _model.datePicked1 = picked;
     _model.birthdayIsSet = true;
     _model.vacationEntitlementOP = false;
     safeSetState(() {});
@@ -95,11 +94,10 @@ class _ModalBottomSheetGetVacationEntitlementWidgetState
       firstDate: DateTime(1900),
       lastDate: getCurrentTimestamp,
     );
-    if (picked != null) {
-      _model.datePicked2 = picked;
-    } else if (_model.datePicked2 != null) {
-      _model.datePicked2 = getCurrentTimestamp;
+    if (picked == null) {
+      return;
     }
+    _model.datePicked2 = picked;
     _model.entryDateIsSet = true;
     _model.vacationEntitlementOP = false;
     safeSetState(() {});

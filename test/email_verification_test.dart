@@ -46,6 +46,11 @@ void main() {
           path: EmailVerificationSentWidget.routePath,
           builder: (_, __) => const EmailVerificationSentWidget(),
         ),
+        GoRoute(
+          name: TermsAndConditionsWidget.routeName,
+          path: TermsAndConditionsWidget.routePath,
+          builder: (_, __) => const TermsAndConditionsWidget(),
+        ),
       ],
     );
     addTearDown(router.dispose);
@@ -68,6 +73,27 @@ void main() {
       await signUp(tester);
 
       expect(auth.emailsSent, 1);
+      expect(find.text('Verify your email'), findsOneWidget);
+    });
+
+    testWidgets('keeps what was entered while the terms are read',
+        (tester) async {
+      await show(tester, const CreateAccount2Widget(emailAddress: testEmail));
+      await tester.enterText(find.byType(TextFormField).at(0), testPassword);
+      await tester.enterText(find.byType(TextFormField).at(1), testPassword);
+      await tester.pumpAndSettle(const Duration(seconds: 3));
+
+      await tester.tap(find.textContaining('terms & conditions'));
+      await tester.pumpAndSettle();
+      expect(find.text('Terms & Conditions'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+
+      final page = tester
+          .widget<CreateAccount2Widget>(find.byType(CreateAccount2Widget));
+      expect(page.emailAddress, testEmail);
+      await tester.tap(find.text('Create Account'));
+      await tester.pumpAndSettle();
       expect(find.text('Verify your email'), findsOneWidget);
     });
 

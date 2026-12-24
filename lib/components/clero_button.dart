@@ -1,0 +1,38 @@
+import '/flutter_flow/flutter_flow_theme.dart';
+import '/flutter_flow/flutter_flow_widgets.dart';
+import 'package:flutter/material.dart';
+
+/// The main button of a page. It shows a spinner until [onPressed] is done.
+class CleroButton extends StatelessWidget {
+  const CleroButton({super.key, required this.text, required this.onPressed})
+      : color = CleroColors.violet,
+        textColor = Colors.white;
+
+  /// For violet cards.
+  const CleroButton.white({
+    super.key,
+    required this.text,
+    required this.onPressed,
+  })  : color = Colors.white,
+        textColor = CleroColors.violet;
+
+  final String text;
+  final Future<void> Function()? onPressed;
+  final Color color;
+  final Color textColor;
+
+  @override
+  Widget build(BuildContext context) => FFButtonWidget(
+        text: text,
+        onPressed: onPressed,
+        options: FFButtonOptions(
+          width: double.infinity,
+          height: 54.0,
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          color: color,
+          textStyle: CleroText.button.copyWith(color: textColor),
+          elevation: 0.0,
+          borderRadius: BorderRadius.circular(16.0),
+        ),
+      );
+}

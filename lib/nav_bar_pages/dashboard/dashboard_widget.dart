@@ -5,6 +5,7 @@ import '/components/clero_card.dart';
 import '/components/clero_expiry_row.dart';
 import '/components/clero_icon_button.dart';
 import '/components/clero_nav_bar.dart';
+import '/components/clero_sheet.dart';
 import '/components/clero_tab_page.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -86,29 +87,8 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     super.dispose();
   }
 
-  /// Opens [sheet] from the bottom. It covers [heightFactor] of the screen.
   Future<void> _openSheet(Widget sheet, double heightFactor) async {
-    await showModalBottomSheet(
-      isScrollControlled: true,
-      backgroundColor: Color(0x59000000),
-      enableDrag: false,
-      context: context,
-      builder: (context) {
-        return GestureDetector(
-          onTap: () {
-            FocusScope.of(context).unfocus();
-            FocusManager.instance.primaryFocus?.unfocus();
-          },
-          child: Padding(
-            padding: MediaQuery.viewInsetsOf(context),
-            child: Container(
-              height: MediaQuery.sizeOf(context).height * heightFactor,
-              child: sheet,
-            ),
-          ),
-        );
-      },
-    );
+    await showCleroSheet(context, sheet, heightFactor);
     safeSetState(() {});
   }
 

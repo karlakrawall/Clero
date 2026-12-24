@@ -6,9 +6,19 @@ import 'notification_dot.dart';
 import 'notifications_builder.dart';
 import 'notifications_widget.dart';
 
-/// Opens the notifications. It has a dot while there are new ones.
+/// Opens the notifications: in the drawer of the page if it has one, otherwise
+/// on their own page. It has a dot while there are new ones.
 class NotificationBell extends StatelessWidget {
   const NotificationBell({super.key});
+
+  void _open(BuildContext context) {
+    final page = Scaffold.of(context);
+    if (page.hasEndDrawer) {
+      page.openEndDrawer();
+    } else {
+      context.openPage(NotificationsWidget.routeName);
+    }
+  }
 
   @override
   Widget build(BuildContext context) => NotificationsBuilder(
@@ -22,8 +32,7 @@ class NotificationBell extends StatelessWidget {
                 icon: Icons.notifications_none_rounded,
                 label: hasNew ? 'Notifications, new' : 'Notifications',
                 color: CleroColors.violet,
-                onPressed: () =>
-                    context.openPage(NotificationsWidget.routeName),
+                onPressed: () => _open(context),
               ),
               if (hasNew)
                 const PositionedDirectional(

@@ -19,6 +19,7 @@ import '/home/modal_bottom_sheet_aircraft_type/modal_bottom_sheet_aircraft_type_
 import '/home/modal_bottom_sheet_medical/modal_bottom_sheet_medical_widget.dart';
 import '/home/modal_bottom_sheet_r_g_c/modal_bottom_sheet_r_g_c_widget.dart';
 import '/home/notifications/notification_bell.dart';
+import '/home/notifications/notifications_drawer.dart';
 import '/home/travel_documents/travel_document.dart';
 import '/home/travel_documents/travel_document_sheets.dart';
 import '/custom_code/actions/index.dart' as actions;
@@ -135,6 +136,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
       scaffoldKey: scaffoldKey,
       tab: CleroTab.home,
       headerAction: const NotificationBell(),
+      sideDrawer: isTabletSize(context) ? const NotificationsDrawer() : null,
       top: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

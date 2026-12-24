@@ -14,6 +14,7 @@ class CleroTabPage extends StatelessWidget {
     this.scaffoldKey,
     required this.tab,
     this.headerAction,
+    this.sideDrawer,
     this.top,
     required this.sections,
     this.sideSections = const [],
@@ -27,6 +28,9 @@ class CleroTabPage extends StatelessWidget {
 
   /// A button of 44 x 44 on the right of the "Clero" title.
   final Widget? headerAction;
+
+  /// A drawer that slides in from the right, for example by [headerAction].
+  final Widget? sideDrawer;
 
   /// Above the [sections] and [sideSections], over the whole width.
   final Widget? top;
@@ -62,6 +66,7 @@ class CleroTabPage extends StatelessWidget {
           child: Scaffold(
             key: scaffoldKey,
             backgroundColor: CleroColors.background,
+            endDrawer: sideDrawer,
             body: Stack(
               alignment: Alignment.bottomCenter,
               children: [

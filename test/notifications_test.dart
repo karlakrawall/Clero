@@ -1,14 +1,16 @@
 import 'package:clero/auth/base_auth_user_provider.dart';
 import 'package:clero/auth/firebase_auth/auth_util.dart' as auth_util;
 import 'package:clero/backend/backend.dart';
+import 'package:clero/components/clero_nav_bar.dart';
+import 'package:clero/components/clero_tab_page.dart';
 import 'package:clero/flutter_flow/custom_functions.dart';
 import 'package:clero/flutter_flow/flutter_flow_theme.dart';
 import 'package:clero/home/modal_bottom_sheet_medical/modal_bottom_sheet_medical_widget.dart';
 import 'package:clero/home/notifications/clero_notification.dart';
 import 'package:clero/home/notifications/notification_bell.dart';
 import 'package:clero/home/notifications/notification_dot.dart';
+import 'package:clero/home/notifications/notifications_drawer.dart';
 import 'package:clero/home/notifications/notifications_widget.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -256,6 +258,40 @@ void main() {
       await tester.tap(find.byType(NotificationBell));
       await tester.pumpAndSettle();
       expect(find.text('You’re all caught up'), findsOneWidget);
+    });
+
+    testWidgets('on a tablet it opens as a drawer', (tester) async {
+      tester.view.physicalSize = const Size(1180, 820);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      auth_util.currentUserDocument =
+          user(createUsersRecordData(medicalDeadline: daysFromNow(20)));
+      await tester.pumpWidget(const MaterialApp(
+        home: CleroTabPage(
+          tab: CleroTab.home,
+          headerAction: NotificationBell(),
+          sideDrawer: NotificationsDrawer(),
+          sections: [Text('home')],
+        ),
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(NotificationBell));
+      await tester.pumpAndSettle();
+      expect(tester.getTopRight(find.byType(NotificationsDrawer)).dx, 1180.0);
+      expect(find.text('home'), findsOneWidget);
+
+      // The pop-up opens above the drawer and leads back to it.
+      await tester.tap(find.text('Renew your medical'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ModalBottomSheetMedicalWidget), findsOneWidget);
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(find.text('Renew your medical'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Close'));
+      await tester.pumpAndSettle();
+      expect(find.text('Renew your medical'), findsNothing);
+      expect(dot, findsNothing);
     });
 
     testWidgets('a tap opens the date to update', (tester) async {

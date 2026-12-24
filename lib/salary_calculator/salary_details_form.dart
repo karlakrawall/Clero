@@ -7,37 +7,37 @@ import '/profile/modal_bottom_sheet_get_vacation_entitlement/modal_bottom_sheet_
 import '/salary_calculator/salary_fields.dart';
 import 'package:flutter/material.dart';
 
-/// The open fields on the Earnings page for the salary details that the user
-/// has not filled in yet.
+/// The open base salary and vacation entitlement fields on the Earnings page.
+/// A value that is not filled in yet is null.
 class SalaryDetailsForm extends StatefulWidget {
   const SalaryDetailsForm({
     super.key,
-    required this.needsBaseSalary,
-    required this.needsVacation,
+    required this.baseSalary,
+    required this.vacation,
+    required this.onSaved,
   });
 
-  final bool needsBaseSalary;
-  final bool needsVacation;
+  final String? baseSalary;
+  final String? vacation;
+  final VoidCallback onSaved;
 
   @override
   State<SalaryDetailsForm> createState() => _SalaryDetailsFormState();
 }
 
 class _SalaryDetailsFormState extends State<SalaryDetailsForm> {
-  final _baseSalary = TextEditingController();
+  late final _baseSalary = TextEditingController(text: widget.baseSalary);
   final _baseSalaryFocus = FocusNode();
-  final _vacation = TextEditingController();
+  late final _vacation = TextEditingController(text: widget.vacation);
   final _vacationFocus = FocusNode();
 
   @override
   void didUpdateWidget(SalaryDetailsForm oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // A value that is saved now must not come back if its field opens again.
-    if (!widget.needsBaseSalary) {
-      _baseSalary.clear();
-    }
-    if (!widget.needsVacation) {
-      _vacation.clear();
+    // The calculator saves the vacation entitlement while the form is open.
+    if (widget.vacation != oldWidget.vacation &&
+        widget.vacation != _vacation.text) {
+      _vacation.text = widget.vacation ?? '';
     }
   }
 
@@ -50,18 +50,26 @@ class _SalaryDetailsFormState extends State<SalaryDetailsForm> {
     super.dispose();
   }
 
-  bool get _hasBaseSalary =>
-      widget.needsBaseSalary && isSalaryValueFilledIn(_baseSalary.text);
-
-  bool get _hasVacation =>
-      widget.needsVacation && isSalaryValueFilledIn(_vacation.text);
+  /// One value can be saved before the other is known, but a saved value can't
+  /// be emptied.
+  bool get _canSave {
+    bool isAllowed(String text, String? saved) =>
+        isSalaryValueFilledIn(text) || (text.isEmpty && saved == null);
+    final isUnchanged = _baseSalary.text == (widget.baseSalary ?? '') &&
+        _vacation.text == (widget.vacation ?? '');
+    final isComplete = widget.baseSalary != null && widget.vacation != null;
+    return isAllowed(_baseSalary.text, widget.baseSalary) &&
+        isAllowed(_vacation.text, widget.vacation) &&
+        (!isUnchanged || isComplete);
+  }
 
   Future<void> _save() async {
     FocusScope.of(context).unfocus();
     await currentUserReference!.update(createUsersRecordData(
-      baseSalary: _hasBaseSalary ? _baseSalary.text : null,
-      vacationeEntitlement: _hasVacation ? _vacation.text : null,
+      baseSalary: _baseSalary.text.isEmpty ? null : _baseSalary.text,
+      vacationeEntitlement: _vacation.text.isEmpty ? null : _vacation.text,
     ));
+    widget.onSaved();
   }
 
   @override
@@ -70,38 +78,34 @@ class _SalaryDetailsFormState extends State<SalaryDetailsForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (widget.needsBaseSalary) ...[
-              BaseSalaryField(
-                label: 'Base Salary in CHF',
-                controller: _baseSalary,
-                focusNode: _baseSalaryFocus,
-                onChanged: (_) => setState(() {}),
-              ),
-              const SizedBox(height: 16.0),
-            ],
-            if (widget.needsVacation) ...[
-              VacationEntitlementField(
-                controller: _vacation,
-                focusNode: _vacationFocus,
-                onChanged: (_) => setState(() {}),
-              ),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: CleroTextLink(
-                  text: 'Need help? Use the ',
-                  link: 'calculator',
-                  textAfter: '.',
-                  onTap: () => showCleroSheet(
-                    context,
-                    const ModalBottomSheetGetVacationEntitlementWidget(),
-                  ),
+            BaseSalaryField(
+              label: 'Base Salary in CHF',
+              controller: _baseSalary,
+              focusNode: _baseSalaryFocus,
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 16.0),
+            VacationEntitlementField(
+              controller: _vacation,
+              focusNode: _vacationFocus,
+              onChanged: (_) => setState(() {}),
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: CleroTextLink(
+                text: 'Need help? Use the ',
+                link: 'calculator',
+                textAfter: '.',
+                onTap: () => showCleroSheet(
+                  context,
+                  const ModalBottomSheetGetVacationEntitlementWidget(),
                 ),
               ),
-              const SizedBox(height: 8.0),
-            ],
+            ),
+            const SizedBox(height: 8.0),
             CleroButton(
               text: 'Save',
-              onPressed: _hasBaseSalary || _hasVacation ? _save : null,
+              onPressed: _canSave ? _save : null,
             ),
           ],
         ),

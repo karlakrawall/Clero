@@ -77,40 +77,57 @@ void main() {
     await tester.pump();
     expect(isEnabled('Save'), isFalse);
 
-    // A saved value becomes a preview, and the other field stays open.
+    // One value can be saved before the other.
     await tester.enterText(find.byType(TextFormField).first, '4500');
     await tester.pump();
     await tap(button('Save'));
     expect(firestore.user, {'base_salary': '4500'});
-    expect(find.byType(BaseSalaryField), findsNothing);
-    expect(find.text('4500'), findsOneWidget);
-    expect(find.byType(VacationEntitlementField), findsOneWidget);
     expect(find.text('Save your vacation entitlement first.'), findsOneWidget);
+    expect(isEnabled('Save'), isFalse);
     expect(isEnabled('Calculate Earnings'), isFalse);
+    expect(find.bySemanticsLabel('Edit salary specifications'), findsNothing);
 
-    await tester.enterText(find.byType(TextFormField), '8,33');
+    // With both saved, the fields make way for the preview.
+    await tester.enterText(find.byType(TextFormField).last, '8,33');
     await tester.pump();
     await tap(button('Save'));
-    expect(firestore.user,
-        {'base_salary': '4500', 'vacationeEntitlement': '8.33'});
+    expect(firestore.user['base_salary'], '4500');
+    expect(firestore.user.values, contains('8.33'));
     expect(find.byType(TextFormField), findsNothing);
+    expect(find.text('4500'), findsOneWidget);
     expect(find.text('8.33'), findsOneWidget);
     expect(find.textContaining('first.'), findsNothing);
     expect(isEnabled('Calculate Earnings'), isTrue);
 
-    // The preview can be edited. Emptying it opens the field on the page.
-    await tap(find.bySemanticsLabel('Edit Vacation Entitlement'));
-    await tester.enterText(find.byType(TextFormField), '12.00');
-    await tap(button('Save'));
-    expect(find.text('12.00'), findsOneWidget);
-    await tap(find.bySemanticsLabel('Edit Vacation Entitlement'));
-    await tap(button('Save'));
-    expect(find.byType(VacationEntitlementField), findsOneWidget);
+    // One button opens both fields with the saved values.
+    await tap(find.bySemanticsLabel('Edit salary specifications'));
+    expect(find.widgetWithText(TextFormField, '4500'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, '8.33'), findsOneWidget);
     expect(isEnabled('Calculate Earnings'), isFalse);
+    await tester.enterText(find.byType(TextFormField).first, '');
+    await tester.pump();
+    expect(isEnabled('Save'), isFalse);
 
-    await tester.enterText(find.byType(TextFormField), '10');
+    // Closing them keeps the saved values.
+    await tap(find.bySemanticsLabel('Cancel editing'));
+    expect(find.text('4500'), findsOneWidget);
+    expect(isEnabled('Calculate Earnings'), isTrue);
+
+    // Both can be changed at once. The calculator changes the open field.
+    await tap(find.bySemanticsLabel('Edit salary specifications'));
+    await tester.enterText(find.byType(TextFormField).first, '4600');
+    await auth_util.currentUserReference!
+        .update({'vacatione_entitlement': '12.00'});
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextFormField, '4600'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, '12.00'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).last, '10.64');
     await tester.pump();
     await tap(button('Save'));
+    expect(find.byType(TextFormField), findsNothing);
+    expect(find.text('4600'), findsOneWidget);
+    expect(find.text('10.64'), findsOneWidget);
+
     await tap(button('Calculate Earnings'));
     expect(resultsShown, greaterThan(0));
   });

@@ -8,6 +8,8 @@ class SalaryCalculationModel extends FlutterFlowModel<SalaryCalculationWidget> {
 
   bool addFlights = false;
 
+  bool isEditingSalary = false;
+
   ///  State fields for stateful widgets in this page.
 
   // Stores action output result for [Custom Action - sumFlightDurationsAsDouble] action in Button widget.

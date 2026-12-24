@@ -11,10 +11,8 @@ import '/components/clero_tab_page.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/out_of_scope/modal_bottom_sheet_salary/modal_bottom_sheet_salary_widget.dart';
-import '/salary_calculator/modal_bottom_sheet_add_base_salary/modal_bottom_sheet_add_base_salary_widget.dart';
 import '/salary_calculator/modal_bottom_sheet_add_block_hours/modal_bottom_sheet_add_block_hours_widget.dart';
 import '/salary_calculator/modal_bottom_sheet_add_sick_days/modal_bottom_sheet_add_sick_days_widget.dart';
-import '/salary_calculator/modal_bottom_sheet_add_vacation_entitlement/modal_bottom_sheet_add_vacation_entitlement_widget.dart';
 import '/salary_calculator/salary_details_form.dart';
 import '/salary_calculator/salary_fields.dart';
 import '/custom_code/actions/index.dart' as actions;
@@ -88,21 +86,26 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
           sections: [
             CleroSection(
               title: '1. Salary Specifications',
-              action: CleroIconButton(
-                icon: Icons.info_outline_rounded,
-                label: 'About salary specifications',
-                onPressed: () => _openSheet(
-                  ModalBottomSheetSalaryWidget(
-                    requestTypeOutput: '',
-                    selectedDateOutput: '',
-                    daysRemainingOutput: '',
-                    submissionOpenOutput: false,
-                    submissionOpensInOutput: '',
-                    calculatedDeadlineOutput: '',
-                    showWarningTextRadioOutput: false,
-                    showWarningTextDateOutput: false,
+              action: Row(
+                children: [
+                  AuthUserStreamWidget(builder: (context) => _editButton()),
+                  CleroIconButton(
+                    icon: Icons.info_outline_rounded,
+                    label: 'About salary specifications',
+                    onPressed: () => _openSheet(
+                      ModalBottomSheetSalaryWidget(
+                        requestTypeOutput: '',
+                        selectedDateOutput: '',
+                        daysRemainingOutput: '',
+                        submissionOpenOutput: false,
+                        submissionOpensInOutput: '',
+                        calculatedDeadlineOutput: '',
+                        showWarningTextRadioOutput: false,
+                        showWarningTextDateOutput: false,
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
               child: AuthUserStreamWidget(builder: (context) => _salary()),
             ),
@@ -139,40 +142,57 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
 
   String get _vacation => currentUserDocument?.vacationeEntitlement ?? '';
 
-  Widget _salary() {
-    final hasBaseSalary = isSalaryValueFilledIn(_baseSalary);
-    final hasVacation = isSalaryValueFilledIn(_vacation);
-    return CleroCard(
-      rows: [
-        if (hasBaseSalary)
-          CleroAmountRow(
-            title: 'Base Salary',
-            amount: _baseSalary,
-            unit: 'CHF',
-            onEdit: () => _openSheet(ModalBottomSheetAddBaseSalaryWidget()),
-          ),
-        if (hasVacation)
-          CleroAmountRow(
-            title: 'Vacation Entitlement',
-            amount: _vacation,
-            unit: '%',
-            onEdit: () =>
-                _openSheet(ModalBottomSheetAddVacationEntitlementWidget()),
-          ),
-        if (!hasBaseSalary || !hasVacation)
-          SalaryDetailsForm(
-            needsBaseSalary: !hasBaseSalary,
-            needsVacation: !hasVacation,
-          ),
-      ],
+  bool get _isSalaryComplete =>
+      isSalaryValueFilledIn(_baseSalary) && isSalaryValueFilledIn(_vacation);
+
+  /// Opens both salary fields, or closes them without saving.
+  Widget _editButton() {
+    if (!_isSalaryComplete) {
+      return const SizedBox.shrink();
+    }
+    return CleroIconButton(
+      icon: _model.isEditingSalary ? Icons.close_rounded : Icons.edit_outlined,
+      label: _model.isEditingSalary
+          ? 'Cancel editing'
+          : 'Edit salary specifications',
+      color: CleroColors.violet,
+      onPressed: () =>
+          safeSetState(() => _model.isEditingSalary = !_model.isEditingSalary),
     );
   }
+
+  Widget _salary() => CleroCard(
+        rows: [
+          if (_isSalaryComplete && !_model.isEditingSalary) ...[
+            CleroAmountRow(
+              title: 'Base Salary',
+              amount: _baseSalary,
+              unit: 'CHF',
+            ),
+            CleroAmountRow(
+              title: 'Vacation Entitlement',
+              amount: _vacation,
+              unit: '%',
+            ),
+          ] else
+            SalaryDetailsForm(
+              baseSalary:
+                  isSalaryValueFilledIn(_baseSalary) ? _baseSalary : null,
+              vacation: isSalaryValueFilledIn(_vacation) ? _vacation : null,
+              onSaved: () => safeSetState(() => _model.isEditingSalary = false),
+            ),
+        ],
+      );
 
   Widget _calculateButton(List<UserFlightsRecord> flights) {
     final missing = [
       if (!isSalaryValueFilledIn(_baseSalary)) 'base salary',
       if (!isSalaryValueFilledIn(_vacation)) 'vacation entitlement',
     ];
+    // The changes are not saved yet.
+    if (missing.isEmpty && _model.isEditingSalary) {
+      missing.add('changes');
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

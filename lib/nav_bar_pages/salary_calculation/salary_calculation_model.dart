@@ -8,9 +8,7 @@ class SalaryCalculationModel extends FlutterFlowModel<SalaryCalculationWidget> {
 
   bool addFlights = false;
 
-  bool warningTextSalary = false;
-
-  bool warningTextVacation = false;
+  bool isEditingSalary = false;
 
   ///  State fields for stateful widgets in this page.
 

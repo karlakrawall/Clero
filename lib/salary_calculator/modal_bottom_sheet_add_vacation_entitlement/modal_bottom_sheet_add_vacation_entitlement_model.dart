@@ -2,7 +2,6 @@ import '/flutter_flow/flutter_flow_util.dart';
 import 'modal_bottom_sheet_add_vacation_entitlement_widget.dart'
     show ModalBottomSheetAddVacationEntitlementWidget;
 import 'package:flutter/material.dart';
-import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
 
 class ModalBottomSheetAddVacationEntitlementModel
     extends FlutterFlowModel<ModalBottomSheetAddVacationEntitlementWidget> {
@@ -11,8 +10,6 @@ class ModalBottomSheetAddVacationEntitlementModel
   // State field(s) for vacationEntitlementTextField widget.
   FocusNode? vacationEntitlementTextFieldFocusNode;
   TextEditingController? vacationEntitlementTextFieldTextController;
-  final vacationEntitlementTextFieldMask =
-      MaskTextInputFormatter(mask: '##.##');
   String? Function(BuildContext, String?)?
       vacationEntitlementTextFieldTextControllerValidator;
 

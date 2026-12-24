@@ -43,7 +43,9 @@ class CleroTabPage extends StatelessWidget {
                     ),
                   ],
                 ),
-                CleroNavBar(current: tab),
+                // Would cover the field above the keyboard.
+                if (MediaQuery.viewInsetsOf(context).bottom == 0.0)
+                  CleroNavBar(current: tab),
               ],
             ),
           ),

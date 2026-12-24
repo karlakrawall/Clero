@@ -5,7 +5,7 @@
 const { toSwissTime } = require("./rollover");
 
 const DEADLINE_DAYS = 3;
-const DOCUMENT_DAYS = [90, 30, 3];
+const DOCUMENT_DAYS = [30, 3];
 
 // The field names are the ones the app writes, including the "Beoing" typo.
 const AIRCRAFT = [

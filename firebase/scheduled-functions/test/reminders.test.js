@@ -74,16 +74,16 @@ test("ignores aircraft the user no longer flies", () => {
   assert.deepEqual(titles(user, "2026-12-31"), []);
 });
 
-test("reminds of documents 90, 30 and 3 days before they expire", () => {
+test("reminds of documents 30 and 3 days before they expire", () => {
   const user = {
-    medicalDeadline: "31.03.2027",
+    medicalDeadline: "30.01.2027",
     passportDeadline: "30.01.2027",
     visaDeadline: "03.01.2027",
   };
   assert.deepEqual(remindersFor(user, [], day("2026-12-31")), [
     {
-      title: "Your medical expires in 90 days",
-      body: "It is valid until 31.03.2027.",
+      title: "Your medical expires in 30 days",
+      body: "It is valid until 30.01.2027.",
     },
     {
       title: "Your passport expires in 30 days",

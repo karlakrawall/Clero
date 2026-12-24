@@ -13,6 +13,7 @@ class CleroTabPage extends StatelessWidget {
     super.key,
     this.scaffoldKey,
     required this.tab,
+    this.headerAction,
     this.top,
     required this.sections,
     this.sideSections = const [],
@@ -23,6 +24,9 @@ class CleroTabPage extends StatelessWidget {
 
   final GlobalKey<ScaffoldState>? scaffoldKey;
   final CleroTab tab;
+
+  /// A button of 44 x 44 on the right of the "Clero" title.
+  final Widget? headerAction;
 
   /// Above the [sections] and [sideSections], over the whole width.
   final Widget? top;
@@ -66,6 +70,7 @@ class CleroTabPage extends StatelessWidget {
                   children: [
                     // On a tablet, the header lines up with the sections.
                     _Header(
+                      action: headerAction,
                       maxWidth:
                           isTabletSize(context) ? _maxWidth(context) : null,
                     ),
@@ -159,9 +164,10 @@ class CleroTabPage extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({this.maxWidth});
+  const _Header({this.maxWidth, this.action});
 
   final double? maxWidth;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) => SafeArea(
@@ -174,11 +180,18 @@ class _Header extends StatelessWidget {
               // With the space at the sides.
               maxWidth: maxWidth == null ? double.infinity : maxWidth! + 48.0,
             ),
-            padding: EdgeInsets.symmetric(
-              horizontal: maxWidth == null ? 20.0 : 28.0,
+            // The icon of the action lines up with the edge of the sections.
+            padding: EdgeInsetsDirectional.only(
+              start: maxWidth == null ? 20.0 : 28.0,
+              end: maxWidth == null ? 8.0 : 16.0,
             ),
             alignment: AlignmentDirectional.centerStart,
-            child: Text('Clero', style: CleroText.wordmark),
+            child: Row(
+              children: [
+                Expanded(child: Text('Clero', style: CleroText.wordmark)),
+                if (action != null) action!,
+              ],
+            ),
           ),
         ),
       );

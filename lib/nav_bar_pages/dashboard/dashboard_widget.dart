@@ -11,20 +11,14 @@ import '/components/clero_sheet.dart';
 import '/components/clero_tab_page.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
+import '/home/aircraft_type.dart';
 import '/home/modal_bottom_sheet_add_aircraft_type/modal_bottom_sheet_add_aircraft_type_widget.dart';
 import '/home/modal_bottom_sheet_add_medical_date/modal_bottom_sheet_add_medical_date_widget.dart';
 import '/home/modal_bottom_sheet_add_r_g_c/modal_bottom_sheet_add_r_g_c_widget.dart';
-import '/home/modal_bottom_sheet_add_recency_a220/modal_bottom_sheet_add_recency_a220_widget.dart';
-import '/home/modal_bottom_sheet_add_recency_a320/modal_bottom_sheet_add_recency_a320_widget.dart';
-import '/home/modal_bottom_sheet_add_recency_a330340/modal_bottom_sheet_add_recency_a330340_widget.dart';
-import '/home/modal_bottom_sheet_add_recency_boeing/modal_bottom_sheet_add_recency_boeing_widget.dart';
 import '/home/modal_bottom_sheet_aircraft_type/modal_bottom_sheet_aircraft_type_widget.dart';
 import '/home/modal_bottom_sheet_medical/modal_bottom_sheet_medical_widget.dart';
 import '/home/modal_bottom_sheet_r_g_c/modal_bottom_sheet_r_g_c_widget.dart';
-import '/home/modal_bottom_sheet_recency_a220/modal_bottom_sheet_recency_a220_widget.dart';
-import '/home/modal_bottom_sheet_recency_a320/modal_bottom_sheet_recency_a320_widget.dart';
-import '/home/modal_bottom_sheet_recency_a330340/modal_bottom_sheet_recency_a330340_widget.dart';
-import '/home/modal_bottom_sheet_recency_boeing/modal_bottom_sheet_recency_boeing_widget.dart';
+import '/home/notifications/notification_bell.dart';
 import '/home/travel_documents/travel_document.dart';
 import '/home/travel_documents/travel_document_sheets.dart';
 import '/custom_code/actions/index.dart' as actions;
@@ -140,6 +134,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     return CleroTabPage(
       scaffoldKey: scaffoldKey,
       tab: CleroTab.home,
+      headerAction: const NotificationBell(),
       top: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -156,43 +151,11 @@ class _DashboardWidgetState extends State<DashboardWidget> {
 
   Widget _aircraftRecency() {
     final user = currentUserDocument;
-    final a220 = valueOrDefault(user?.recencyDateA220, '');
-    final a320 = valueOrDefault(user?.recencyDateA320, '');
-    final a330340 = valueOrDefault(user?.recencyDateA330340, '');
-    final boeing = valueOrDefault(user?.recencyDateBeoing, '');
     final rows = [
-      if (valueOrDefault<bool>(user?.atA220, false))
-        _aircraftRow(
-          'Airbus 220',
-          a220,
-          isRecent: functions.isRecencyDateInFutureA220(a220),
-          details: ModalBottomSheetRecencyA220Widget(),
-          add: ModalBottomSheetAddRecencyA220Widget(),
-        ),
-      if (valueOrDefault<bool>(user?.atA320, false))
-        _aircraftRow(
-          'Airbus 320',
-          a320,
-          isRecent: functions.isRecencyDateInFutureA320(a320),
-          details: ModalBottomSheetRecencyA320Widget(),
-          add: ModalBottomSheetAddRecencyA320Widget(),
-        ),
-      if (valueOrDefault<bool>(user?.atA330340, false))
-        _aircraftRow(
-          'Airbus 330/340',
-          a330340,
-          isRecent: functions.isRecencyDateInFutureA330340(a330340),
-          details: ModalBottomSheetRecencyA330340Widget(),
-          add: ModalBottomSheetAddRecencyA330340Widget(),
-        ),
-      if (valueOrDefault<bool>(user?.aTBeoing, false))
-        _aircraftRow(
-          'Boeing 777',
-          boeing,
-          isRecent: functions.isRecencyDateInFutureBeoing(boeing),
-          details: ModalBottomSheetRecencyBoeingWidget(),
-          add: ModalBottomSheetAddRecencyBoeingWidget(),
-        ),
+      if (user != null)
+        for (final aircraft in AircraftType.values)
+          if (aircraft.isFlownBy(user))
+            _aircraftRow(aircraft, aircraft.recentUntil(user)),
     ];
 
     return CleroCard.violet(
@@ -245,26 +208,20 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     );
   }
 
-  Widget _aircraftRow(
-    String name,
-    String date, {
-    required bool isRecent,
-    required Widget details,
-    required Widget add,
-  }) =>
-      isRecent
+  Widget _aircraftRow(AircraftType aircraft, String date) =>
+      functions.isRecencyDateInFutureRGC(date)
           ? CleroExpiryRow(
-              title: name,
+              title: aircraft.title,
               caption: 'Recent until',
               date: date,
               onViolet: true,
-              onTap: () => _openSheet(details),
+              onTap: () => _openSheet(aircraft.detailsSheet),
             )
           : CleroAddRow(
-              title: name,
+              title: aircraft.title,
               caption: 'Add your last flight',
               onViolet: true,
-              onTap: () => _openSheet(add),
+              onTap: () => _openSheet(aircraft.addSheet),
             );
 
   Widget _rgcRow() {

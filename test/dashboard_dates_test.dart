@@ -1,6 +1,7 @@
 import 'package:clero/custom_code/actions/calculate_recency_date.dart';
 import 'package:clero/custom_code/actions/calculate_recency_date_r_g_c.dart';
 import 'package:clero/flutter_flow/custom_functions.dart';
+import 'package:clero/flutter_flow/flutter_flow_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 
@@ -44,5 +45,16 @@ void main() {
     expect(getMedicalStatusText(daysFromNow(90)), 'Expiring Soon');
     expect(getMedicalStatusText(daysFromNow(400)), 'Up-to-date');
     expect(getRecencyStatusRGC(daysFromNow(30)), 'RGC Required');
+  });
+
+  test('the bar turns orange and red on the same days on every card', () {
+    for (final (days, onWhite, onViolet) in [
+      (30, CleroColors.statusRed, CleroColors.statusRedOnViolet),
+      (90, CleroColors.statusOrange, CleroColors.statusOrangeOnViolet),
+      (400, CleroColors.statusGreen, CleroColors.statusGreenOnViolet),
+    ]) {
+      expect(getProgressBarColor(daysFromNow(days)), onWhite);
+      expect(getProgressBarColor(daysFromNow(days), onViolet: true), onViolet);
+    }
   });
 }

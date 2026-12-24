@@ -1,5 +1,5 @@
 import '/backend/push_notifications/push_notifications.dart';
-import '/flutter_flow/flutter_flow_theme.dart';
+import '/components/clero_switch_row.dart';
 import 'package:flutter/material.dart';
 
 /// The switch on the profile page that turns push notifications on or off
@@ -83,32 +83,9 @@ class _NotificationSettingWidgetState extends State<NotificationSettingWidget> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
-      child: SizedBox(
-        height: 50.0,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Notifications',
-              style: FlutterFlowTheme.of(context).bodyMedium.override(
-                    fontFamily: 'Manrope',
-                    color: Colors.black,
-                    fontSize: 16.0,
-                    letterSpacing: 0.0,
-                    fontWeight: FontWeight.w600,
-                  ),
-            ),
-            Switch.adaptive(
-              value: _isOn,
-              onChanged: _isBusy ? null : _change,
-              activeColor: const Color(0xFF9B51E0),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => CleroSwitchRow(
+        title: 'Notifications',
+        value: _isOn,
+        onChanged: _isBusy ? null : _change,
+      );
 }

@@ -57,36 +57,25 @@ class _VerifyEmailReminderWidgetState extends State<VerifyEmailReminderWidget> {
     if (_verified) {
       return const SizedBox.shrink();
     }
-    final textStyle = FlutterFlowTheme.of(context).bodyMedium.override(
-          fontFamily: 'Manrope',
-          color: Colors.black,
-          letterSpacing: 0.0,
-        );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 0.0),
+      padding: const EdgeInsets.only(bottom: 20.0),
       child: Container(
-        width: double.infinity,
-        constraints: const BoxConstraints(maxWidth: 500.0),
         padding: const EdgeInsets.fromLTRB(16.0, 12.0, 8.0, 4.0),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12.0),
-          border: Border.all(color: const Color(0xFFE6D8C8)),
+          color: CleroColors.noticeTint,
+          borderRadius: BorderRadius.circular(16.0),
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Please verify your email address.', style: textStyle),
+            Text('Please verify your email address.', style: CleroText.body),
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: TextButton(
                 onPressed: _sending ? null : _resend,
                 child: Text(
                   'Resend link',
-                  style: textStyle.copyWith(
-                    color: const Color(0xFF9B51E0),
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: CleroText.bodyBold.copyWith(color: CleroColors.violet),
                 ),
               ),
             ),

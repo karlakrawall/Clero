@@ -10,6 +10,7 @@ import 'place.dart';
 import 'uploaded_file.dart';
 import '/backend/backend.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/flutter_flow_theme.dart';
 import '/auth/firebase_auth/auth_util.dart';
 
 bool isValidSwissEmail(String emailAddress) {
@@ -90,7 +91,14 @@ double getProgressBarWidth(String recencyDateX) {
   }
 }
 
-Color getProgressBarColor(String recencyDateX) {
+/// The bar colour. [onViolet] gives the lighter shades for violet cards.
+Color getProgressBarColor(String recencyDateX, {bool onViolet = false}) {
+  final red = onViolet ? CleroColors.statusRedOnViolet : CleroColors.statusRed;
+  final orange =
+      onViolet ? CleroColors.statusOrangeOnViolet : CleroColors.statusOrange;
+  final green =
+      onViolet ? CleroColors.statusGreenOnViolet : CleroColors.statusGreen;
+
   try {
     // Convert input string to DateTime
     DateTime recencyDate = DateFormat("dd.MM.yyyy").parse(recencyDateX);
@@ -102,14 +110,14 @@ Color getProgressBarColor(String recencyDateX) {
 
     // Determine color based on urgency
     if (today.isAfter(redStart)) {
-      return Color(0xFFE54B4B); // Red
+      return red; // Red
     } else if (today.isAfter(orangeStart)) {
-      return Color(0xFFF4A261); // Orange
+      return orange; // Orange
     } else {
-      return Color(0xFF4CAF50); // Green
+      return green; // Green
     }
   } catch (e) {
-    return Color(0xFFE54B4B); // Default to red in case of an error
+    return red; // Default to red in case of an error
   }
 }
 
@@ -167,7 +175,7 @@ Color getDeadlineColor(String deadlineDateX) {
       // Fallback to parsing "dd.MM.yyyy" format (if already converted)
       deadlineDate = DateFormat("dd.MM.yyyy").parse(deadlineDateX);
     } catch (e) {
-      return Color(0xFFE54B4B); // Default to red in case of an error
+      return CleroColors.statusRed; // Default to red in case of an error
     }
   }
 
@@ -181,44 +189,11 @@ Color getDeadlineColor(String deadlineDateX) {
 
   // Determine color based on urgency
   if (today.isAfter(redStart)) {
-    return Color(0xFFE54B4B); // Red
+    return CleroColors.statusRed; // Red
   } else if (today.isAfter(orangeStart)) {
-    return Color(0xFFF4A261); // Orange
+    return CleroColors.statusOrange; // Orange
   } else {
-    return Color(0xFF4CAF50); // Green
-  }
-}
-
-Color getDeadlineColorContainer(String deadlineDateX) {
-  DateTime deadlineDate; // Declare before the try block
-
-  try {
-    // Try parsing "d/M/y" format (e.g., "13/3/2025")
-    deadlineDate = DateFormat("d/M/y").parse(deadlineDateX);
-  } catch (_) {
-    try {
-      // Fallback to parsing "dd.MM.yyyy" format (if already converted)
-      deadlineDate = DateFormat("dd.MM.yyyy").parse(deadlineDateX);
-    } catch (e) {
-      return Color(0xFFF8E8E8); // Default to red in case of an error
-    }
-  }
-
-  DateTime today = DateTime.now();
-
-  // Define key date ranges
-  DateTime redStart =
-      deadlineDate.subtract(Duration(days: 3)); // 3 days before deadline
-  DateTime orangeStart =
-      deadlineDate.subtract(Duration(days: 7)); // 7 days before deadline
-
-  // Determine color based on urgency
-  if (today.isAfter(redStart)) {
-    return Color(0xFFF8E8E8); // Red
-  } else if (today.isAfter(orangeStart)) {
-    return Color(0xFFFCE8D5); // Orange
-  } else {
-    return Color(0xFFE6F4EA); // Green
+    return CleroColors.statusGreen; // Green
   }
 }
 

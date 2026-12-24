@@ -1,8 +1,10 @@
+import '/components/clero_button.dart';
+import '/components/clero_navigation.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
 import '/index.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'welcome_model.dart';
 export 'welcome_model.dart';
 
@@ -38,162 +40,79 @@ class _WelcomeWidgetState extends State<WelcomeWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        FocusScope.of(context).unfocus();
-        FocusManager.instance.primaryFocus?.unfocus();
-      },
+    final width = MediaQuery.sizeOf(context).width;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
       child: Scaffold(
         key: scaffoldKey,
-        backgroundColor: Color(0xFF9B51E0),
-        body: SafeArea(
-          top: true,
-          child: Align(
-            alignment: AlignmentDirectional(0.0, 0.0),
-            child: Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(20.0, 0.0, 20.0, 0.0),
-              child: Column(
-                mainAxisSize: MainAxisSize.max,
-                children: [
-                  AnimatedContainer(
-                    duration: Duration(milliseconds: 290),
-                    curve: Curves.elasticOut,
-                    width: double.infinity,
-                    height: 200.0,
-                    decoration: BoxDecoration(
-                      color: Colors.transparent,
-                      image: DecorationImage(
-                        fit: BoxFit.fitHeight,
-                        alignment: AlignmentDirectional(0.0, -1.0),
-                        image: Image.asset(
-                          'assets/images/Group_16.png',
-                        ).image,
-                      ),
-                    ),
-                  ),
-                  Align(
-                    alignment: AlignmentDirectional(0.0, 0.0),
-                    child: Text(
-                      'Clero',
-                      style: FlutterFlowTheme.of(context).bodyMedium.override(
-                            fontFamily: 'Montserrat',
-                            color: Colors.white,
-                            fontSize: 48.0,
-                            letterSpacing: 0.0,
-                            fontWeight: FontWeight.bold,
-                          ),
-                    ),
-                  ),
-                  Padding(
-                    padding:
-                        EdgeInsetsDirectional.fromSTEB(24.0, 0.0, 24.0, 32.0),
-                    child: Text(
-                      'Know your recency and deadlines, and stay on track. ',
-                      textAlign: TextAlign.center,
-                      style: FlutterFlowTheme.of(context).bodyMedium.override(
-                            fontFamily: 'Manrope',
-                            color: Colors.white,
-                            fontSize: 16.0,
-                            letterSpacing: 0.0,
-                          ),
-                    ),
-                  ),
-                  Container(
-                    width: double.infinity,
-                    constraints: BoxConstraints(
-                      maxWidth: 500.0,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.transparent,
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.max,
-                      children: [
-                        FFButtonWidget(
-                          onPressed: () async {
-                            context.goNamed(
-                              CreateAccount1Widget.routeName,
-                              extra: <String, dynamic>{
-                                kTransitionInfoKey: TransitionInfo(
-                                  hasTransition: true,
-                                  transitionType: PageTransitionType.fade,
-                                  duration: Duration(milliseconds: 0),
-                                ),
-                              },
-                            );
-                          },
-                          text: 'Create Account',
-                          options: FFButtonOptions(
-                            width: double.infinity,
-                            height: 56.0,
-                            padding: EdgeInsetsDirectional.fromSTEB(
-                                16.0, 0.0, 16.0, 0.0),
-                            iconPadding: EdgeInsetsDirectional.fromSTEB(
-                                0.0, 0.0, 0.0, 0.0),
-                            color: Colors.white,
-                            textStyle: FlutterFlowTheme.of(context)
-                                .titleSmall
-                                .override(
-                                  fontFamily: 'Manrope',
-                                  color: Color(0xFF9B51E0),
-                                  letterSpacing: 0.0,
-                                ),
-                            elevation: 0.0,
-                            borderRadius: BorderRadius.circular(50.0),
-                          ),
-                        ),
-                        FFButtonWidget(
-                          onPressed: () async {
-                            context.goNamed(
-                              LoginWidget.routeName,
-                              extra: <String, dynamic>{
-                                kTransitionInfoKey: TransitionInfo(
-                                  hasTransition: true,
-                                  transitionType: PageTransitionType.fade,
-                                  duration: Duration(milliseconds: 0),
-                                ),
-                              },
-                            );
-                          },
-                          text: 'Login',
-                          options: FFButtonOptions(
-                            width: double.infinity,
-                            height: 56.0,
-                            padding: EdgeInsetsDirectional.fromSTEB(
-                                16.0, 0.0, 16.0, 0.0),
-                            iconPadding: EdgeInsetsDirectional.fromSTEB(
-                                0.0, 0.0, 0.0, 0.0),
-                            color: Colors.transparent,
-                            textStyle: FlutterFlowTheme.of(context)
-                                .titleSmall
-                                .override(
-                                  fontFamily: 'Manrope',
-                                  color: Colors.white,
-                                  letterSpacing: 0.0,
-                                ),
-                            elevation: 0.0,
-                            borderSide: BorderSide(
-                              color: Colors.white,
-                              width: 1.5,
-                            ),
-                            borderRadius: BorderRadius.circular(500.0),
-                          ),
-                        ),
-                      ].divide(SizedBox(height: 16.0)),
-                    ),
-                  ),
-                  Container(
-                    width: MediaQuery.sizeOf(context).width * 1.5,
-                    height: MediaQuery.sizeOf(context).width * 1.5,
-                    decoration: BoxDecoration(
-                      color: Color(0x56FFFFFF),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ].divide(SizedBox(height: 24.0)),
+        backgroundColor: CleroColors.nightViolet,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned(
+              top: MediaQuery.sizeOf(context).height * 0.82,
+              left: -width * 0.25,
+              child: Container(
+                width: width * 1.5,
+                height: width * 1.5,
+                decoration: const BoxDecoration(
+                  color: CleroColors.violetLine,
+                  shape: BoxShape.circle,
+                ),
               ),
             ),
-          ),
+            SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 500.0),
+                    child: Column(
+                      children: [
+                        Image.asset(
+                          'assets/images/Group_16.png',
+                          height: 200.0,
+                          fit: BoxFit.fitHeight,
+                        ),
+                        const SizedBox(height: 24.0),
+                        Text(
+                          'Clero',
+                          style: CleroText.pageTitle.copyWith(
+                            color: Colors.white,
+                            fontSize: 48.0,
+                            height: 1.2,
+                          ),
+                        ),
+                        const SizedBox(height: 16.0),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                          child: Text(
+                            'Know your recency and deadlines, and stay on track. ',
+                            textAlign: TextAlign.center,
+                            style: CleroText.body
+                                .copyWith(color: CleroColors.lilacText),
+                          ),
+                        ),
+                        const SizedBox(height: 48.0),
+                        CleroButton.white(
+                          text: 'Create Account',
+                          onPressed: () async => context.goWithoutAnimation(
+                              CreateAccount1Widget.routeName),
+                        ),
+                        const SizedBox(height: 12.0),
+                        CleroButton.outlined(
+                          text: 'Login',
+                          onPressed: () async =>
+                              context.goWithoutAnimation(LoginWidget.routeName),
+                        ),
+                        const SizedBox(height: 24.0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

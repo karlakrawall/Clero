@@ -14,7 +14,7 @@ class CleroButton extends StatelessWidget {
         textColor = Colors.white,
         borderColor = Colors.transparent;
 
-  /// For violet cards.
+  /// For violet cards and pages.
   const CleroButton.white({
     super.key,
     required this.text,
@@ -23,6 +23,16 @@ class CleroButton extends StatelessWidget {
   })  : color = Colors.white,
         textColor = CleroColors.violet,
         borderColor = Colors.transparent;
+
+  /// The second button on a violet page.
+  const CleroButton.outlined({
+    super.key,
+    required this.text,
+    required this.onPressed,
+    this.showSpinner = true,
+  })  : color = Colors.transparent,
+        textColor = Colors.white,
+        borderColor = Colors.white;
 
   /// For a step that can't be undone.
   const CleroButton.danger({

@@ -97,14 +97,8 @@ class _MyAppState extends State<MyApp> {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: const [Locale('en', '')],
-      theme: ThemeData(
-        brightness: Brightness.light,
-        useMaterial3: false,
-      ),
-      darkTheme: ThemeData(
-        brightness: Brightness.dark,
-        useMaterial3: false,
-      ),
+      theme: cleroThemeData(Brightness.light),
+      darkTheme: cleroThemeData(Brightness.dark),
       themeMode: _themeMode,
       routerConfig: _router,
     );

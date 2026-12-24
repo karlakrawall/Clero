@@ -400,3 +400,20 @@ extension TextStyleHelper on TextStyle {
               shadows: shadows,
             );
 }
+
+/// The colours of what Flutter draws itself, such as messages at the bottom of
+/// the screen and the text cursor.
+ThemeData cleroThemeData(Brightness brightness) => ThemeData(
+      brightness: brightness,
+      useMaterial3: false,
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: CleroColors.nightViolet,
+        contentTextStyle: CleroText.body.copyWith(color: Colors.white),
+        actionTextColor: CleroColors.lilacText,
+      ),
+      textSelectionTheme: const TextSelectionThemeData(
+        cursorColor: CleroColors.violet,
+        selectionColor: CleroColors.airportBorder,
+        selectionHandleColor: CleroColors.violet,
+      ),
+    );

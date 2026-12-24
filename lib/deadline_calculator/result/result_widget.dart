@@ -1,6 +1,7 @@
 import '';
 import '/components/clero_button.dart';
 import '/components/clero_card.dart';
+import '/components/clero_navigation.dart';
 import '/components/clero_detail_page.dart';
 import '/components/clero_notice.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -72,16 +73,8 @@ class _ResultWidgetState extends State<ResultWidget> {
     return CleroDetailPage(
       scaffoldKey: scaffoldKey,
       title: 'Result',
-      onBack: () => context.goNamed(
-        DeadlineCalculatorWidget.routeName,
-        extra: <String, dynamic>{
-          kTransitionInfoKey: TransitionInfo(
-            hasTransition: true,
-            transitionType: PageTransitionType.fade,
-            duration: Duration(milliseconds: 0),
-          ),
-        },
-      ),
+      onBack: () =>
+          context.goWithoutAnimation(DeadlineCalculatorWidget.routeName),
       children: [
         _deadline(),
         if (submissionOpens)

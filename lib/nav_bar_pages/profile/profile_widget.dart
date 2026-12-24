@@ -4,6 +4,7 @@ import '/backend/push_notifications/push_notifications.dart';
 import '/components/clero_amount_row.dart';
 import '/components/clero_button.dart';
 import '/components/clero_card.dart';
+import '/components/clero_navigation.dart';
 import '/components/clero_expiry_row.dart';
 import '/components/clero_icon_button.dart';
 import '/components/clero_nav_bar.dart';
@@ -115,7 +116,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
               CleroButton.danger(
                 text: 'Delete Account',
                 onPressed: () async =>
-                    _goWithoutAnimation(DeleteAccountWidget.routeName),
+                    context.goWithoutAnimation(DeleteAccountWidget.routeName),
               ),
             ],
           ),
@@ -222,7 +223,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
   }
 
   Widget _changePassword() => InkWell(
-        onTap: () => _goWithoutAnimation(ChangePasswordWidget.routeName),
+        onTap: () => context.goWithoutAnimation(ChangePasswordWidget.routeName),
         child: Container(
           constraints: const BoxConstraints(minHeight: 58.0),
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
@@ -242,17 +243,6 @@ class _ProfileWidgetState extends State<ProfileWidget> {
             ],
           ),
         ),
-      );
-
-  void _goWithoutAnimation(String routeName) => context.goNamed(
-        routeName,
-        extra: <String, dynamic>{
-          kTransitionInfoKey: TransitionInfo(
-            hasTransition: true,
-            transitionType: PageTransitionType.fade,
-            duration: Duration(milliseconds: 0),
-          ),
-        },
       );
 
   Future<void> _logOut() async {

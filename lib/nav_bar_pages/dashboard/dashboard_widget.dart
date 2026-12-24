@@ -283,8 +283,8 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     if (functions.isMedicalDeadlineInFuture(validUntil)) {
       return CleroExpiryRow(
         title: document.title,
-        caption: 'Valid until',
-        date: validUntil,
+        caption: 'Renew by',
+        date: TravelDocument.renewBy(validUntil),
         onTap: () => _openSheet(TravelDocumentSheet(document: document)),
       );
     }

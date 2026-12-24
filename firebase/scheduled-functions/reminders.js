@@ -23,11 +23,9 @@ const AIRCRAFT = [
   },
 ];
 
-const DOCUMENTS = [
-  { name: "medical", dateField: "medicalDeadline" },
-  { name: "passport", dateField: "passportDeadline" },
-  { name: "US visa", dateField: "visaDeadline" },
-];
+// How many days before it expires a passport or US visa has to be renewed. The
+// app shows the same date, see travel_document.dart.
+const RENEWAL_DAYS = 180;
 
 const asUtc = ({ year, month, day }) => Date.UTC(year, month - 1, day);
 
@@ -41,6 +39,21 @@ function parseDate(text) {
   const date = new Date(Date.UTC(year, month - 1, day));
   const isReal = date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
   return isReal ? { year, month, day } : null;
+}
+
+/** The opposite of parseDate. */
+function formatDate({ year, month, day }) {
+  const pad = (number) => String(number).padStart(2, "0");
+  return `${pad(day)}.${pad(month)}.${year}`;
+}
+
+function daysBefore(date, days) {
+  const result = new Date(asUtc(date) - days * 86400000);
+  return {
+    year: result.getUTCFullYear(),
+    month: result.getUTCMonth() + 1,
+    day: result.getUTCDate(),
+  };
 }
 
 /** For example "Sunday, 3 January". */
@@ -115,19 +128,30 @@ function recencyReminder(user, today) {
   ];
 }
 
-function documentReminders(user, today) {
-  return DOCUMENTS.flatMap(({ name, dateField }) => {
-    const expiry = parseDate(user[dateField]);
-    const days = expiry && daysBetween(today, expiry);
-    return DOCUMENT_DAYS.includes(days)
-      ? [
-          {
-            title: `Your ${name} expires in ${days} days`,
-            body: `It is valid until ${user[dateField]}.`,
-          },
-        ]
-      : [];
-  });
+function medicalReminder({ medicalDeadline }, today) {
+  const expiry = parseDate(medicalDeadline);
+  const days = expiry && daysBetween(today, expiry);
+  if (!DOCUMENT_DAYS.includes(days)) return [];
+  return [
+    {
+      title: `Your medical expires in ${days} days`,
+      body: `It is valid until ${medicalDeadline}.`,
+    },
+  ];
+}
+
+/** Reminds before the day to renew, not before the day of expiry. */
+function renewalReminder(validUntil, today, title, rule) {
+  const expiry = parseDate(validUntil);
+  if (!expiry) return [];
+  const renewBy = daysBefore(expiry, RENEWAL_DAYS);
+  if (!DOCUMENT_DAYS.includes(daysBetween(today, renewBy))) return [];
+  return [
+    {
+      title,
+      body: `${rule} ${formatDate(renewBy)}. Valid until ${validUntil}.`,
+    },
+  ];
 }
 
 /** All reminders for one user today. `names` comes from dueDeadlines. */
@@ -141,7 +165,19 @@ function remindersFor(user, names, today) {
   return [
     ...recency,
     ...deadlineReminder(others, today),
-    ...documentReminders(user, today),
+    ...medicalReminder(user, today),
+    ...renewalReminder(
+      user.passportDeadline,
+      today,
+      "Renew your passport",
+      "The renewal must be complete by",
+    ),
+    ...renewalReminder(
+      user.visaDeadline,
+      today,
+      "Time to renew your US visa",
+      "It is recommended to renew it by about",
+    ),
   ];
 }
 

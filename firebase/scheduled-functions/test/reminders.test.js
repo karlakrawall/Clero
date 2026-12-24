@@ -74,27 +74,37 @@ test("ignores aircraft the user no longer flies", () => {
   assert.deepEqual(titles(user, "2026-12-31"), []);
 });
 
-test("reminds of documents 30 and 3 days before they expire", () => {
-  const user = {
-    medicalDeadline: "30.01.2027",
-    passportDeadline: "30.01.2027",
-    visaDeadline: "03.01.2027",
-  };
+test("reminds of the medical 30 and 3 days before it expires", () => {
+  const user = { medicalDeadline: "30.01.2027" };
   assert.deepEqual(remindersFor(user, [], day("2026-12-31")), [
     {
       title: "Your medical expires in 30 days",
       body: "It is valid until 30.01.2027.",
     },
-    {
-      title: "Your passport expires in 30 days",
-      body: "It is valid until 30.01.2027.",
-    },
-    {
-      title: "Your US visa expires in 3 days",
-      body: "It is valid until 03.01.2027.",
-    },
   ]);
   assert.deepEqual(titles(user, "2027-01-01"), []);
+  assert.deepEqual(titles(user, "2027-01-27"), [
+    "Your medical expires in 3 days",
+  ]);
+});
+
+test("reminds of passport and US visa before the day to renew them", () => {
+  const user = { passportDeadline: "19.05.2029", visaDeadline: "19.05.2029" };
+  const reminders = [
+    {
+      title: "Renew your passport",
+      body: "The renewal must be complete by 20.11.2028. Valid until 19.05.2029.",
+    },
+    {
+      title: "Time to renew your US visa",
+      body: "It is recommended to renew it by about 20.11.2028. Valid until 19.05.2029.",
+    },
+  ];
+  assert.deepEqual(remindersFor(user, [], day("2028-10-21")), reminders);
+  assert.deepEqual(remindersFor(user, [], day("2028-11-17")), reminders);
+  // Not again when they expire.
+  assert.deepEqual(titles(user, "2029-04-19"), []);
+  assert.deepEqual(titles(user, "2029-05-16"), []);
 });
 
 test("skips dates that are missing or not real", () => {

@@ -1,4 +1,3 @@
-import 'package:clero/components/clero_columns.dart';
 import 'package:clero/components/clero_nav_bar.dart';
 import 'package:clero/components/clero_sheet.dart';
 import 'package:clero/components/clero_tab_page.dart';
@@ -84,26 +83,52 @@ void main() {
     expect(find.text('4500'), findsOneWidget);
   });
 
-  for (final (name, size, width) in [
-    ('phone', _phone, 390.0),
-    ('tablet', _tabletOnItsSide, 560.0),
+  for (final (name, size, isCentered) in [
+    ('phone', _phone, false),
+    ('tablet', _tabletOnItsSide, true),
   ]) {
-    testWidgets('$name: a sheet is $width wide', (tester) async {
+    testWidgets(
+        '$name: a sheet opens ${isCentered ? 'in the middle' : 'below'}',
+        (tester) async {
       resize(tester, size);
       await tester.pumpWidget(MaterialApp(
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () => showCleroSheet(
               context,
-              const CleroSheet(icon: Icons.info, children: [Text('sheet')]),
+              const CleroSheet(
+                icon: Icons.info,
+                children: [SizedBox(height: 100.0, child: TextField())],
+              ),
             ),
-            child: Text('open ${isTabletSize(context)}'),
+            child: const Text('open'),
           ),
         ),
       ));
       await tester.tap(find.byType(TextButton));
       await tester.pumpAndSettle();
-      expect(tester.getSize(find.byType(CleroSheet)).width, width);
+      final sheet = tester.getRect(find.byType(CleroSheet));
+      if (isCentered) {
+        expect(sheet.width, 560.0);
+        expect(sheet.center, size.center(Offset.zero));
+      } else {
+        expect(sheet.width, size.width);
+        expect(sheet.bottom, size.height);
+      }
+
+      // The keyboard does not cover it.
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300.0);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.byType(CleroSheet)).bottom,
+        lessThanOrEqualTo(size.height - 300.0),
+      );
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await tester.pumpAndSettle();
+
+      await tester.tapAt(const Offset(10.0, 10.0));
+      await tester.pumpAndSettle();
+      expect(find.byType(CleroSheet), findsNothing);
     });
   }
 }

@@ -13,6 +13,7 @@ class CleroTabPage extends StatelessWidget {
     super.key,
     this.scaffoldKey,
     required this.tab,
+    this.top,
     required this.sections,
     this.sideSections = const [],
     this.sideBySideFrom = 720.0,
@@ -22,6 +23,9 @@ class CleroTabPage extends StatelessWidget {
 
   final GlobalKey<ScaffoldState>? scaffoldKey;
   final CleroTab tab;
+
+  /// Above the [sections] and [sideSections], over the whole width.
+  final Widget? top;
   final List<Widget> sections;
 
   /// Come after the [sections] on a phone.
@@ -127,13 +131,19 @@ class CleroTabPage extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CleroColumns(
-                isSideBySide: _isSideBySide(context),
-                gap: 20.0,
-                firstFlex: isSideWider ? 2 : 1,
-                secondFlex: isSideWider ? 3 : 1,
-                first: sections,
-                second: sideSections,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (top != null) ...[top!, const SizedBox(height: 20.0)],
+                  CleroColumns(
+                    isSideBySide: _isSideBySide(context),
+                    gap: 20.0,
+                    firstFlex: isSideWider ? 2 : 1,
+                    secondFlex: isSideWider ? 3 : 1,
+                    first: sections,
+                    second: sideSections,
+                  ),
+                ],
               ),
               if (button != null && !isButtonFixed)
                 Padding(

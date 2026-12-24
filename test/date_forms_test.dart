@@ -35,7 +35,7 @@ void main() {
 
     for (var i = 0; i < count; i++) {
       await openCalendar(i);
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(find.text('Cancel').last);
       await tester.pumpAndSettle();
       expect(shownDate(i), '');
 
@@ -48,7 +48,7 @@ void main() {
       expect(shownDate(i), '15/3/2020');
 
       await openCalendar(i);
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(find.text('Cancel').last);
       await tester.pumpAndSettle();
       expect(shownDate(i), '15/3/2020');
     }

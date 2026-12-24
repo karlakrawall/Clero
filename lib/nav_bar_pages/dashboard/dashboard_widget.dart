@@ -3,7 +3,7 @@ import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
 import '/components/clero_card.dart';
 import '/components/clero_expiry_row.dart';
-import '/components/clero_icon.dart';
+import '/components/clero_icon_button.dart';
 import '/components/clero_nav_bar.dart';
 import '/components/clero_tab_page.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -197,7 +197,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                 ),
               ),
               CleroIconButton(
-                icon: CleroIcons.info,
+                icon: Icons.info_outline_rounded,
                 label: 'About aircraft recency',
                 color: CleroColors.violet,
                 fill: Colors.white,

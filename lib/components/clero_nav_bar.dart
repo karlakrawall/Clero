@@ -1,4 +1,3 @@
-import '/components/clero_icon.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/index.dart';
@@ -6,15 +5,19 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 enum CleroTab {
-  home('Home', CleroIcons.home),
-  earnings('Earnings', CleroIcons.earnings),
-  deadlines('Deadlines', CleroIcons.deadlines),
-  profile('Profile', CleroIcons.profile);
+  home('Home', 'home'),
+  earnings('Earnings', 'payments'),
+  deadlines('Deadlines', 'today'),
+  profile('Profile', 'account_box');
 
-  const CleroTab(this.label, this.icon);
+  const CleroTab(this.label, this._image);
 
   final String label;
-  final CleroIcons icon;
+  final String _image;
+
+  /// The current tab has a filled icon.
+  AssetImage icon({required bool isCurrent}) =>
+      AssetImage('assets/images/$_image${isCurrent ? '_filled' : ''}.png');
 
   String get routeName => switch (this) {
         home => DashboardWidget.routeName,
@@ -100,7 +103,11 @@ class _Tab extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: Column(
                 children: [
-                  CleroIcon(tab.icon, color: color),
+                  ImageIcon(
+                    tab.icon(isCurrent: isCurrent),
+                    size: 24.0,
+                    color: color,
+                  ),
                   const SizedBox(height: 2.0),
                   Text(
                     tab.label,

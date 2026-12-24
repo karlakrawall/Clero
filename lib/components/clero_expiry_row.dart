@@ -1,4 +1,3 @@
-import '/components/clero_icon.dart';
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/flutter_flow/flutter_flow_theme.dart';
 import 'package:flutter/material.dart';
@@ -135,7 +134,11 @@ class CleroAddRow extends StatelessWidget {
                   color: onViolet ? Colors.white : CleroColors.violetTint,
                   borderRadius: BorderRadius.circular(14.0),
                 ),
-                child: const CleroIcon(CleroIcons.add, size: 22.0),
+                child: const Icon(
+                  Icons.add_rounded,
+                  size: 24.0,
+                  color: CleroColors.violet,
+                ),
               ),
             ],
           ),

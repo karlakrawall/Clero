@@ -210,6 +210,16 @@ class UsersRecord extends FirestoreRecord {
   String get medicalDate => _medicalDate ?? '';
   bool hasMedicalDate() => _medicalDate != null;
 
+  // "passportDeadline" field.
+  String? _passportDeadline;
+  String get passportDeadline => _passportDeadline ?? '';
+  bool hasPassportDeadline() => _passportDeadline != null;
+
+  // "visaDeadline" field.
+  String? _visaDeadline;
+  String get visaDeadline => _visaDeadline ?? '';
+  bool hasVisaDeadline() => _visaDeadline != null;
+
   void _initializeFields() {
     _email = snapshotData['email'] as String?;
     _displayName = snapshotData['display_name'] as String?;
@@ -252,6 +262,8 @@ class UsersRecord extends FirestoreRecord {
     _pPtimeStamp = snapshotData['PPtimeStamp'] as DateTime?;
     _rgcGracePeriod = snapshotData['rgcGracePeriod'] as String?;
     _medicalDate = snapshotData['MedicalDate'] as String?;
+    _passportDeadline = snapshotData['passportDeadline'] as String?;
+    _visaDeadline = snapshotData['visaDeadline'] as String?;
   }
 
   static CollectionReference get collection =>
@@ -327,6 +339,8 @@ Map<String, dynamic> createUsersRecordData({
   DateTime? pPtimeStamp,
   String? rgcGracePeriod,
   String? medicalDate,
+  String? passportDeadline,
+  String? visaDeadline,
 }) {
   final firestoreData = mapToFirestore(
     <String, dynamic>{
@@ -369,6 +383,8 @@ Map<String, dynamic> createUsersRecordData({
       'PPtimeStamp': pPtimeStamp,
       'rgcGracePeriod': rgcGracePeriod,
       'MedicalDate': medicalDate,
+      'passportDeadline': passportDeadline,
+      'visaDeadline': visaDeadline,
     }.withoutNulls,
   );
 
@@ -418,7 +434,9 @@ class UsersRecordDocumentEquality implements Equality<UsersRecord> {
         e1?.privacyPolicy == e2?.privacyPolicy &&
         e1?.pPtimeStamp == e2?.pPtimeStamp &&
         e1?.rgcGracePeriod == e2?.rgcGracePeriod &&
-        e1?.medicalDate == e2?.medicalDate;
+        e1?.medicalDate == e2?.medicalDate &&
+        e1?.passportDeadline == e2?.passportDeadline &&
+        e1?.visaDeadline == e2?.visaDeadline;
   }
 
   @override
@@ -461,7 +479,9 @@ class UsersRecordDocumentEquality implements Equality<UsersRecord> {
         e?.privacyPolicy,
         e?.pPtimeStamp,
         e?.rgcGracePeriod,
-        e?.medicalDate
+        e?.medicalDate,
+        e?.passportDeadline,
+        e?.visaDeadline
       ]);
 
   @override

@@ -296,6 +296,12 @@ String getMedicalStatusText(String medicalDeadline) {
   return status == "RGC Required" ? "Medical Required" : status;
 }
 
+String getDocumentStatusText(String validUntil) {
+  // Same thresholds as the RGC status, with wording for a passport or visa
+  final status = getRecencyStatusRGC(validUntil);
+  return status == "RGC Required" ? "Renewal Required" : status;
+}
+
 /// Years offered when entering a landing or RGC: last year, this year and next.
 List<String> yearOptions({DateTime? now}) {
   final currentYear = (now ?? DateTime.now()).year;

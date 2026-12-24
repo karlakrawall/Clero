@@ -23,6 +23,8 @@ import '/home/modal_bottom_sheet_recency_a220/modal_bottom_sheet_recency_a220_wi
 import '/home/modal_bottom_sheet_recency_a320/modal_bottom_sheet_recency_a320_widget.dart';
 import '/home/modal_bottom_sheet_recency_a330340/modal_bottom_sheet_recency_a330340_widget.dart';
 import '/home/modal_bottom_sheet_recency_boeing/modal_bottom_sheet_recency_boeing_widget.dart';
+import '/home/travel_documents/travel_document.dart';
+import '/home/travel_documents/travel_document_sheets.dart';
 import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/login_signup/verify_email_reminder/verify_email_reminder_widget.dart';
@@ -115,6 +117,17 @@ class _DashboardWidgetState extends State<DashboardWidget> {
           title: 'Medical',
           child: AuthUserStreamWidget(
             builder: (context) => CleroCard(rows: [_medicalRow()]),
+          ),
+        ),
+        CleroSection(
+          title: 'Travel Documents',
+          child: AuthUserStreamWidget(
+            builder: (context) => CleroCard(
+              rows: [
+                for (final document in TravelDocument.values)
+                  _travelDocumentRow(document),
+              ],
+            ),
           ),
         ),
         CleroSection(title: 'Deadlines', child: _deadlines()),
@@ -262,6 +275,24 @@ class _DashboardWidgetState extends State<DashboardWidget> {
       title: hasDate ? 'Medical' : 'Add Medical',
       caption: hasDate ? 'Add your last Medical' : null,
       onTap: () => _openSheet(ModalBottomSheetAddMedicalDateWidget()),
+    );
+  }
+
+  Widget _travelDocumentRow(TravelDocument document) {
+    final validUntil = document.validUntil(currentUserDocument);
+    // Works for any expiry date, not only the medical.
+    if (functions.isMedicalDeadlineInFuture(validUntil)) {
+      return CleroExpiryRow(
+        title: document.title,
+        caption: 'Valid until',
+        date: validUntil,
+        onTap: () => _openSheet(TravelDocumentSheet(document: document)),
+      );
+    }
+    return CleroAddRow(
+      title: validUntil == '' ? 'Add ${document.title}' : document.title,
+      caption: validUntil == '' ? null : 'Add your new ${document.title}',
+      onTap: () => _openSheet(AddTravelDocumentSheet(document: document)),
     );
   }
 

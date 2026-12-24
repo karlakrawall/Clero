@@ -85,4 +85,4 @@ function adjustEventDay(name) {
   };
 }
 
-module.exports = { adjustEventDay, nextMonthlyDate };
+module.exports = { adjustEventDay, nextMonthlyDate, toSwissTime };

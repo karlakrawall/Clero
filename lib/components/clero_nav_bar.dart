@@ -98,26 +98,30 @@ class _Tab extends StatelessWidget {
                   ),
           child: SizedBox(
             height: 56.0,
+            width: double.infinity,
             // Large system text shrinks to fit the tab.
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Column(
-                children: [
-                  ImageIcon(
-                    tab.icon(isCurrent: isCurrent),
-                    size: 24.0,
-                    color: color,
-                  ),
-                  const SizedBox(height: 2.0),
-                  Text(
-                    tab.label,
-                    style: CleroText.tabLabel.copyWith(
-                      color: color,
-                      fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
+              child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                  child: Column(
+                    children: [
+                      ImageIcon(
+                        tab.icon(isCurrent: isCurrent),
+                        size: 24.0,
+                        color: color,
+                      ),
+                      const SizedBox(height: 2.0),
+                      Text(
+                        tab.label,
+                        style: CleroText.tabLabel.copyWith(
+                          color: color,
+                          fontWeight:
+                              isCurrent ? FontWeight.w700 : FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  )),
             ),
           ),
         ),

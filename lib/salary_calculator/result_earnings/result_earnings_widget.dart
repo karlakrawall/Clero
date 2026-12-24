@@ -121,9 +121,8 @@ class _ResultEarningsWidgetState extends State<ResultEarningsWidget> {
 
   Widget _blockHours() => StreamBuilder<List<UserFlightsRecord>>(
         stream: queryUserFlightsRecord(
-          queryBuilder: (userFlightsRecord) => userFlightsRecord
-              .where('user_id', isEqualTo: currentUserUid)
-              .orderBy('added_at'),
+          queryBuilder: (userFlightsRecord) =>
+              userFlightsRecord.where('user_id', isEqualTo: currentUserUid),
         ),
         builder: (context, snapshot) => CleroCard(
           rows: [
@@ -137,7 +136,8 @@ class _ResultEarningsWidgetState extends State<ResultEarningsWidget> {
                   ),
                 ),
               ),
-            for (final entry in snapshot.data ?? <UserFlightsRecord>[])
+            for (final entry
+                in snapshot.data?.byDateAdded ?? <UserFlightsRecord>[])
               CleroDetailRow(
                 entry.flightId == 'RGC' || entry.flightId == 'Sick'
                     ? entry.origin

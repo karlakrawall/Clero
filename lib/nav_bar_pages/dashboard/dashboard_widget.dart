@@ -179,8 +179,8 @@ class _DashboardWidgetState extends State<DashboardWidget> {
               CleroIconButton(
                 icon: Icons.info_outline_rounded,
                 label: 'About aircraft recency',
-                color: CleroColors.violet,
-                fill: Colors.white,
+                color: Colors.white,
+                fill: CleroColors.highlightOnViolet,
                 onPressed: () => _openSheet(
                   ModalBottomSheetAircraftTypeWidget(
                     requestTypeOutput: '',

@@ -80,7 +80,7 @@ class _Tab extends StatelessWidget {
       button: true,
       selected: isCurrent,
       child: Material(
-        color: isCurrent ? const Color(0x2EFFFFFF) : Colors.transparent,
+        color: isCurrent ? CleroColors.highlightOnViolet : Colors.transparent,
         borderRadius: BorderRadius.circular(18.0),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

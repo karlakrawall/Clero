@@ -1,8 +1,6 @@
 import '/components/clero_form_page.dart';
-import '/components/clero_navigation.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/index.dart';
 import 'package:flutter/material.dart';
 import 'terms_and_conditions_model.dart';
 export 'terms_and_conditions_model.dart';
@@ -43,12 +41,7 @@ class _TermsAndConditionsWidgetState extends State<TermsAndConditionsWidget> {
     return CleroFormPage(
       scaffoldKey: scaffoldKey,
       title: 'Terms & Conditions',
-      onBack: () => context.goWithoutAnimation(
-        CreateAccount2Widget.routeName,
-        queryParameters: {
-          'emailAddress': serializeParam('', ParamType.String),
-        }.withoutNulls,
-      ),
+      onBack: () => context.safePop(),
       children: [
         Text.rich(
           TextSpan(children: [

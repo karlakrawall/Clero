@@ -2,6 +2,7 @@ import '';
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
 import '/components/clero_card.dart';
+import '/components/clero_columns.dart';
 import '/components/clero_expiry_row.dart';
 import '/components/clero_icon_button.dart';
 import '/components/clero_nav_bar.dart';
@@ -130,6 +131,8 @@ class _DashboardWidgetState extends State<DashboardWidget> {
             ),
           ),
         ),
+      ],
+      sideSections: [
         CleroSection(title: 'Deadlines', child: _deadlines()),
         CleroSection(title: 'Next events', child: _events()),
       ],
@@ -340,6 +343,19 @@ class _DashboardWidgetState extends State<DashboardWidget> {
           if (!snapshot.hasData) {
             return _loading();
           }
+          if (isTabletSize(context)) {
+            return IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (index, record) in snapshot.data!.indexed) ...[
+                    if (index > 0) const SizedBox(width: 10.0),
+                    Expanded(child: _event(record)),
+                  ],
+                ],
+              ),
+            );
+          }
           return SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
@@ -349,38 +365,39 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                 children: [
                   for (final (index, record) in snapshot.data!.indexed) ...[
                     if (index > 0) const SizedBox(width: 10.0),
-                    Container(
-                      width: 175.0,
-                      padding: const EdgeInsets.all(16.0),
-                      decoration: BoxDecoration(
-                        color: CleroColors.surface,
-                        borderRadius: BorderRadius.circular(16.0),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  dateTimeFormat("MMMEd", record.date!),
-                                  style: CleroText.bodyBold,
-                                ),
-                              ),
-                              _networkIcon(record.iconImage),
-                            ],
-                          ),
-                          const SizedBox(height: 8.0),
-                          Text(record.name, style: CleroText.caption),
-                        ],
-                      ),
-                    ),
+                    SizedBox(width: 175.0, child: _event(record)),
                   ],
                 ],
               ),
             ),
           );
         },
+      );
+
+  Widget _event(EventsRecord record) => Container(
+        padding: const EdgeInsets.all(16.0),
+        decoration: BoxDecoration(
+          color: CleroColors.surface,
+          borderRadius: BorderRadius.circular(16.0),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    dateTimeFormat("MMMEd", record.date!),
+                    style: CleroText.bodyBold,
+                  ),
+                ),
+                _networkIcon(record.iconImage),
+              ],
+            ),
+            const SizedBox(height: 8.0),
+            Text(record.name, style: CleroText.caption),
+          ],
+        ),
       );
 
   Widget _loading() => const SizedBox(

@@ -1,12 +1,15 @@
+import '/components/clero_columns.dart';
 import '/components/clero_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import 'package:flutter/material.dart';
 
 /// Opens [sheet] from the bottom. It is as high as its content, up to 90% of
-/// the screen above the keyboard.
+/// the screen above the keyboard, and not wider than needed on a tablet.
 Future<void> showCleroSheet(BuildContext context, Widget sheet) =>
     showModalBottomSheet(
       isScrollControlled: true,
+      constraints:
+          isTabletSize(context) ? const BoxConstraints(maxWidth: 560.0) : null,
       backgroundColor: Colors.transparent,
       enableDrag: false,
       context: context,

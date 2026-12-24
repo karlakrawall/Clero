@@ -2,6 +2,7 @@ import '';
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
 import '/components/clero_card.dart';
+import '/components/clero_columns.dart';
 import '/components/clero_expiry_row.dart';
 import '/components/clero_icon_button.dart';
 import '/components/clero_nav_bar.dart';
@@ -64,6 +65,10 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     limit: 2,
   );
 
+  // They keep their data when a tablet turns and they move on the page.
+  final _deadlinesKey = GlobalKey();
+  final _eventsKey = GlobalKey();
+
   @override
   void initState() {
     super.initState();
@@ -96,43 +101,55 @@ class _DashboardWidgetState extends State<DashboardWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final rgc = CleroSection(
+      title: 'Recurrent Training',
+      child: AuthUserStreamWidget(
+        builder: (context) => CleroCard(rows: [_rgcRow()]),
+      ),
+    );
+    final medical = CleroSection(
+      title: 'Medical',
+      child: AuthUserStreamWidget(
+        builder: (context) => CleroCard(rows: [_medicalRow()]),
+      ),
+    );
+    final travelDocuments = CleroSection(
+      title: 'Travel Documents',
+      child: AuthUserStreamWidget(
+        builder: (context) => CleroCard(
+          rows: [
+            for (final document in TravelDocument.values)
+              _travelDocumentRow(document),
+          ],
+        ),
+      ),
+    );
+    final deadlines = CleroSection(
+      key: _deadlinesKey,
+      title: 'Deadlines',
+      child: _deadlines(),
+    );
+    final events = CleroSection(
+      key: _eventsKey,
+      title: 'Next events',
+      child: _events(),
+    );
+    final hasGrid = hasRoomForColumns(context);
+
     return CleroTabPage(
       scaffoldKey: scaffoldKey,
       tab: CleroTab.home,
-      sections: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const VerifyEmailReminderWidget(),
-            AuthUserStreamWidget(builder: (context) => _aircraftRecency()),
-          ],
-        ),
-        CleroSection(
-          title: 'Recurrent Training',
-          child: AuthUserStreamWidget(
-            builder: (context) => CleroCard(rows: [_rgcRow()]),
-          ),
-        ),
-        CleroSection(
-          title: 'Medical',
-          child: AuthUserStreamWidget(
-            builder: (context) => CleroCard(rows: [_medicalRow()]),
-          ),
-        ),
-        CleroSection(
-          title: 'Travel Documents',
-          child: AuthUserStreamWidget(
-            builder: (context) => CleroCard(
-              rows: [
-                for (final document in TravelDocument.values)
-                  _travelDocumentRow(document),
-              ],
-            ),
-          ),
-        ),
-        CleroSection(title: 'Deadlines', child: _deadlines()),
-        CleroSection(title: 'Next events', child: _events()),
-      ],
+      top: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const VerifyEmailReminderWidget(),
+          AuthUserStreamWidget(builder: (context) => _aircraftRecency()),
+        ],
+      ),
+      sections: hasGrid
+          ? [deadlines, travelDocuments]
+          : [rgc, medical, travelDocuments],
+      sideSections: hasGrid ? [events, rgc, medical] : [deadlines, events],
     );
   }
 
@@ -215,7 +232,14 @@ class _DashboardWidgetState extends State<DashboardWidget> {
             onViolet: true,
             onTap: () => _openSheet(ModalBottomSheetAddAircraftTypeWidget()),
           ),
-        ...rows,
+        // A tablet on its side has room for the aircraft side by side.
+        if (rows.length > 1 && hasRoomForColumns(context, from: 1000.0))
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [for (final row in rows) Expanded(child: row)],
+          )
+        else
+          ...rows,
       ],
     );
   }
@@ -340,6 +364,19 @@ class _DashboardWidgetState extends State<DashboardWidget> {
           if (!snapshot.hasData) {
             return _loading();
           }
+          if (isTabletSize(context)) {
+            return IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (index, record) in snapshot.data!.indexed) ...[
+                    if (index > 0) const SizedBox(width: 10.0),
+                    Expanded(child: _event(record)),
+                  ],
+                ],
+              ),
+            );
+          }
           return SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
@@ -349,38 +386,39 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                 children: [
                   for (final (index, record) in snapshot.data!.indexed) ...[
                     if (index > 0) const SizedBox(width: 10.0),
-                    Container(
-                      width: 175.0,
-                      padding: const EdgeInsets.all(16.0),
-                      decoration: BoxDecoration(
-                        color: CleroColors.surface,
-                        borderRadius: BorderRadius.circular(16.0),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  dateTimeFormat("MMMEd", record.date!),
-                                  style: CleroText.bodyBold,
-                                ),
-                              ),
-                              _networkIcon(record.iconImage),
-                            ],
-                          ),
-                          const SizedBox(height: 8.0),
-                          Text(record.name, style: CleroText.caption),
-                        ],
-                      ),
-                    ),
+                    SizedBox(width: 175.0, child: _event(record)),
                   ],
                 ],
               ),
             ),
           );
         },
+      );
+
+  Widget _event(EventsRecord record) => Container(
+        padding: const EdgeInsets.all(16.0),
+        decoration: BoxDecoration(
+          color: CleroColors.surface,
+          borderRadius: BorderRadius.circular(16.0),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    dateTimeFormat("MMMEd", record.date!),
+                    style: CleroText.bodyBold,
+                  ),
+                ),
+                _networkIcon(record.iconImage),
+              ],
+            ),
+            const SizedBox(height: 8.0),
+            Text(record.name, style: CleroText.caption),
+          ],
+        ),
       );
 
   Widget _loading() => const SizedBox(

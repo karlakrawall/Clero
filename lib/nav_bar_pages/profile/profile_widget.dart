@@ -92,6 +92,8 @@ class _ProfileWidgetState extends State<ProfileWidget> {
           ),
           child: AuthUserStreamWidget(builder: (context) => _aircraftTypes()),
         ),
+      ],
+      sideSections: [
         AuthUserStreamWidget(builder: (context) => _salaryInformation()),
         CleroSection(
           title: 'Account',

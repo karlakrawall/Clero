@@ -83,6 +83,8 @@ class _DeadlineCalculatorWidgetState extends State<DeadlineCalculatorWidget> {
             ],
           ),
         ),
+      ],
+      sideSections: [
         CleroSection(
           title: '2. Start Date',
           child: Column(

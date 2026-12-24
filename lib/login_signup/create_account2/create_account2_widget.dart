@@ -87,7 +87,7 @@ class _CreateAccount2WidgetState extends State<CreateAccount2Widget> {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(4.0, 6.0, 4.0, 0.0),
-          child: Text('Minimum legth 6 characters', style: CleroText.caption),
+          child: Text('Minimum length 6 characters', style: CleroText.caption),
         ),
         const SizedBox(height: 16.0),
         CleroTextField(
@@ -114,8 +114,11 @@ class _CreateAccount2WidgetState extends State<CreateAccount2Widget> {
         CleroNotice(
           text:
               'By selecting Create Account, I agree to Clero\'s terms & conditions and privacy policy.',
-          onTap: () =>
-              context.goWithoutAnimation(TermsAndConditionsWidget.routeName),
+          // Opened on top of this page, which keeps the email and passwords.
+          onTap: () => context.pushNamed(
+            TermsAndConditionsWidget.routeName,
+            extra: withoutAnimation,
+          ),
         ),
         const SizedBox(height: 24.0),
         CleroButton(text: 'Create Account', onPressed: _createAccount),

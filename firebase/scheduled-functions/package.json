@@ -1,6 +1,6 @@
 {
   "name": "scheduled-functions",
-  "description": "Moves Clero's monthly deadlines and events to the next month",
+  "description": "Moves Clero's monthly dates forward and sends reminders",
   "main": "index.js",
   "scripts": {
     "test": "node --test"

@@ -14,6 +14,7 @@ class CleroExpirySheet extends StatelessWidget {
     required this.date,
     required this.rows,
     this.deadline,
+    this.note,
     required this.updateText,
     required this.updateSheet,
   });
@@ -29,6 +30,9 @@ class CleroExpirySheet extends StatelessWidget {
 
   /// The "Deadline for FP".
   final String? deadline;
+
+  /// An explanation below the [rows].
+  final Widget? note;
   final String updateText;
 
   /// The sheet that opens to enter a new date.
@@ -50,6 +54,7 @@ class CleroExpirySheet extends StatelessWidget {
           CleroCard(rows: rows),
           if (deadline != null)
             CleroHighlight(name: 'Deadline for FP', value: deadline!),
+          if (note != null) note!,
         ],
       );
 

@@ -32,6 +32,19 @@ void main() {
     }
   });
 
+  test('a document is renewed 180 days before it expires', () {
+    expect(TravelDocument.renewBy('19.05.2029'), '20.11.2028');
+    expect(TravelDocument.renewBy(''), '');
+  });
+
+  test('the days until the expiry are counted', () {
+    final now = DateTime(2026, 12, 24, 17, 30);
+    expect(TravelDocument.expiresIn('19.05.2029', now: now), 'in 877 days');
+    expect(TravelDocument.expiresIn('25.12.2026', now: now), 'in 1 day');
+    expect(TravelDocument.expiresIn('24.12.2026', now: now), 'today');
+    expect(TravelDocument.expiresIn('', now: now), '');
+  });
+
   test('the status asks for a renewal, not for an RGC', () {
     expect(getDocumentStatusText(daysFromNow(30)), 'Renewal Required');
     expect(getDocumentStatusText(daysFromNow(90)), 'Expiring Soon');

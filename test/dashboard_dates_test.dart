@@ -64,14 +64,13 @@ void main() {
     expect(getRecencyStatusRGC(daysFromNow(30)), 'RGC Required');
   });
 
-  test('the bar turns orange and red on the same days on every card', () {
-    for (final (days, onWhite, onViolet) in [
-      (30, CleroColors.statusRed, CleroColors.statusRedOnViolet),
-      (90, CleroColors.statusOrange, CleroColors.statusOrangeOnViolet),
-      (400, CleroColors.statusGreen, CleroColors.statusGreenOnViolet),
+  test('the bar turns orange and red as the date comes closer', () {
+    for (final (days, color) in [
+      (30, CleroColors.statusRed),
+      (90, CleroColors.statusOrange),
+      (400, CleroColors.statusGreen),
     ]) {
-      expect(getProgressBarColor(daysFromNow(days)), onWhite);
-      expect(getProgressBarColor(daysFromNow(days), onViolet: true), onViolet);
+      expect(getProgressBarColor(daysFromNow(days)), color);
     }
   });
 }

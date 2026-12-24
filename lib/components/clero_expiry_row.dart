@@ -67,8 +67,7 @@ class CleroExpiryRow extends StatelessWidget {
               lineHeight: 7.0,
               animation: true,
               animateFromLastPercent: true,
-              progressColor:
-                  functions.getProgressBarColor(date, onViolet: onViolet),
+              progressColor: functions.getProgressBarColor(date),
               backgroundColor:
                   onViolet ? CleroColors.violetLine : CleroColors.line,
               barRadius: const Radius.circular(4.0),

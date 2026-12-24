@@ -91,14 +91,7 @@ double getProgressBarWidth(String recencyDateX) {
   }
 }
 
-/// The bar colour. [onViolet] gives the lighter shades for violet cards.
-Color getProgressBarColor(String recencyDateX, {bool onViolet = false}) {
-  final red = onViolet ? CleroColors.statusRedOnViolet : CleroColors.statusRed;
-  final orange =
-      onViolet ? CleroColors.statusOrangeOnViolet : CleroColors.statusOrange;
-  final green =
-      onViolet ? CleroColors.statusGreenOnViolet : CleroColors.statusGreen;
-
+Color getProgressBarColor(String recencyDateX) {
   try {
     // Convert input string to DateTime
     DateTime recencyDate = DateFormat("dd.MM.yyyy").parse(recencyDateX);
@@ -110,14 +103,14 @@ Color getProgressBarColor(String recencyDateX, {bool onViolet = false}) {
 
     // Determine color based on urgency
     if (today.isAfter(redStart)) {
-      return red; // Red
+      return CleroColors.statusRed; // Red
     } else if (today.isAfter(orangeStart)) {
-      return orange; // Orange
+      return CleroColors.statusOrange; // Orange
     } else {
-      return green; // Green
+      return CleroColors.statusGreen; // Green
     }
   } catch (e) {
-    return red; // Default to red in case of an error
+    return CleroColors.statusRed; // Default to red in case of an error
   }
 }
 

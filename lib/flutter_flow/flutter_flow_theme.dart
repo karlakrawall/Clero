@@ -143,12 +143,10 @@ abstract class CleroColors {
   static const panelLine = Color(0xFFE0DBEC);
   static const panelDivider = Color(0xFFD9D3E6);
 
-  static const statusRed = Color(0xFFD64545);
-  static const statusOrange = Color(0xFFE08A1E);
-  static const statusGreen = Color(0xFF2F8F6B);
-  static const statusRedOnViolet = Color(0xFFFF6B6B);
-  static const statusOrangeOnViolet = Color(0xFFFFB547);
-  static const statusGreenOnViolet = Color(0xFF5FD3A0);
+  /// How soon something expires, the same on white and on [nightViolet].
+  static const statusRed = Color(0xFFFF6B6B);
+  static const statusOrange = Color(0xFFFFB547);
+  static const statusGreen = Color(0xFF5FD3A0);
 }
 
 /// The text styles of the app. Montserrat for headings, Manrope for the rest.

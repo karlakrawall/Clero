@@ -54,19 +54,19 @@ test("reminds of the recency 3 days before its FP deadline", () => {
   // The FP reminder is not sent twice.
   assert.deepEqual(remindersFor(user, ["FP Submission"], day("2026-12-31")), [
     {
-      title: "Plan your recency in this FP",
+      title: "Plan your recency",
       body:
         "Airbus 320 recency ends on 28.02.2027. " +
         "The last day to submit your FP is Sunday, 3 January.",
     },
   ]);
   assert.deepEqual(titles(user, "2026-12-30"), []);
-  assert.deepEqual(titles(user, "2027-01-31"), ["Plan your recency in this FP"]);
+  assert.deepEqual(titles(user, "2027-01-31"), ["Plan your recency"]);
 });
 
 test("the FP deadline for a January expiry is in December", () => {
   const user = { recencyDateRGC: "31.01.2028" };
-  assert.deepEqual(titles(user, "2027-11-30"), ["Plan your recency in this FP"]);
+  assert.deepEqual(titles(user, "2027-11-30"), ["Plan your recency"]);
 });
 
 test("ignores aircraft the user no longer flies", () => {

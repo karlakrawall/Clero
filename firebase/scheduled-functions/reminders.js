@@ -16,7 +16,11 @@ const AIRCRAFT = [
     usedField: "AT_A330340",
     dateField: "recencyDateA330340",
   },
-  { name: "Boeing 777", usedField: "AT_Beoing", dateField: "recencyDateBeoing" },
+  {
+    name: "Boeing 777",
+    usedField: "AT_Beoing",
+    dateField: "recencyDateBeoing",
+  },
 ];
 
 const DOCUMENTS = [
@@ -35,8 +39,7 @@ function parseDate(text) {
   if (!match) return null;
   const [day, month, year] = match.slice(1).map(Number);
   const date = new Date(Date.UTC(year, month - 1, day));
-  const isReal =
-    date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+  const isReal = date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
   return isReal ? { year, month, day } : null;
 }
 
@@ -106,7 +109,7 @@ function recencyReminder(user, today) {
   const expiries = due.map(([name, date]) => `${name} ends on ${date}.`);
   return [
     {
-      title: "Plan your recency in this FP",
+      title: "Plan your recency",
       body: `${expiries.join(" ")} The last day to submit your FP is ${day}.`,
     },
   ];

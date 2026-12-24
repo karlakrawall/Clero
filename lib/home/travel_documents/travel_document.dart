@@ -2,12 +2,13 @@ import '/backend/backend.dart';
 
 /// A document whose expiry date the user keeps in the app.
 enum TravelDocument {
-  passport('Passport'),
-  visa('Visa');
+  passport('Passport', 'passport'),
+  visa('US Visa', 'US visa');
 
-  const TravelDocument(this.title);
+  const TravelDocument(this.title, this.nameInSentence);
 
   final String title;
+  final String nameInSentence;
 
   /// The expiry date as dd.MM.yyyy, or empty if there is none.
   String validUntil(UsersRecord? user) =>

@@ -11,7 +11,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
 import 'travel_document.dart';
 
-/// Shows until when the passport or visa is valid.
+/// Shows until when the passport or US visa is valid.
 class TravelDocumentSheet extends StatelessWidget {
   const TravelDocumentSheet({super.key, required this.document});
 
@@ -39,7 +39,7 @@ class TravelDocumentSheet extends StatelessWidget {
       );
 }
 
-/// Asks for the expiry date of the passport or visa.
+/// Asks for the expiry date of the passport or US visa.
 class AddTravelDocumentSheet extends StatefulWidget {
   const AddTravelDocumentSheet({super.key, required this.document});
 
@@ -55,8 +55,7 @@ class _AddTravelDocumentSheetState extends State<AddTravelDocumentSheet> {
   @override
   Widget build(BuildContext context) => CleroSheet(
         icon: Icons.badge_rounded,
-        title:
-            'Until when is your ${widget.document.title.toLowerCase()} valid?',
+        title: 'Until when is your ${widget.document.nameInSentence} valid?',
         button: CleroButton(text: 'Save', onPressed: _save),
         children: [CleroDateField(date: _date, onPick: _pickDate)],
       );

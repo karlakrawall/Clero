@@ -22,7 +22,7 @@ const AIRCRAFT = [
 const DOCUMENTS = [
   { name: "medical", dateField: "medicalDeadline" },
   { name: "passport", dateField: "passportDeadline" },
-  { name: "visa", dateField: "visaDeadline" },
+  { name: "US visa", dateField: "visaDeadline" },
 ];
 
 const asUtc = ({ year, month, day }) => Date.UTC(year, month - 1, day);

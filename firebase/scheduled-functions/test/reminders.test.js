@@ -90,7 +90,7 @@ test("reminds of documents 30 and 3 days before they expire", () => {
       body: "It is valid until 30.01.2027.",
     },
     {
-      title: "Your visa expires in 3 days",
+      title: "Your US visa expires in 3 days",
       body: "It is valid until 03.01.2027.",
     },
   ]);

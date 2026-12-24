@@ -117,7 +117,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
               CleroButton.danger(
                 text: 'Delete Account',
                 onPressed: () async =>
-                    context.goWithoutAnimation(DeleteAccountWidget.routeName),
+                    context.openPage(DeleteAccountWidget.routeName),
               ),
             ],
           ),
@@ -222,7 +222,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
   }
 
   Widget _changePassword() => InkWell(
-        onTap: () => context.goWithoutAnimation(ChangePasswordWidget.routeName),
+        onTap: () => context.openPage(ChangePasswordWidget.routeName),
         child: Container(
           constraints: const BoxConstraints(minHeight: 58.0),
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
@@ -249,6 +249,10 @@ class _ProfileWidgetState extends State<ProfileWidget> {
     await authManager.signOut();
     GoRouter.of(context).clearRedirectLocation();
 
-    context.goNamedAuth(LoginWidget.routeName, context.mounted);
+    context.goNamedAuth(
+      LoginWidget.routeName,
+      context.mounted,
+      extra: withoutAnimation,
+    );
   }
 }

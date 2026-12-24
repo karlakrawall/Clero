@@ -45,7 +45,7 @@ class _DeleteAccountWidgetState extends State<DeleteAccountWidget> {
       scaffoldKey: scaffoldKey,
       title: 'We\'re sorry to see you go! ',
       isCentered: true,
-      onBack: () => context.goWithoutAnimation(ProfileWidget.routeName),
+      onBack: () => context.closePage(ProfileWidget.routeName),
       children: [
         Text.rich(
           TextSpan(

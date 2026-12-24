@@ -1,3 +1,4 @@
+import '/components/clero_navigation.dart';
 import '/components/clero_button.dart';
 import '/components/clero_card.dart';
 import '/components/clero_nav_bar.dart';
@@ -172,7 +173,7 @@ class _DeadlineCalculatorWidgetState extends State<DeadlineCalculatorWidget> {
       _model.submissionOpen = (_model.outputCalculation!.elementAtOrNull(2))!;
       safeSetState(() {});
 
-      context.pushNamed(
+      context.openPage(
         ResultWidget.routeName,
         queryParameters: {
           'requestDeadline': serializeParam(
@@ -208,13 +209,6 @@ class _DeadlineCalculatorWidgetState extends State<DeadlineCalculatorWidget> {
             ParamType.String,
           ),
         }.withoutNulls,
-        extra: <String, dynamic>{
-          kTransitionInfoKey: TransitionInfo(
-            hasTransition: true,
-            transitionType: PageTransitionType.fade,
-            duration: Duration(milliseconds: 0),
-          ),
-        },
       );
     } else {
       if (_shouldSetState) safeSetState(() {});

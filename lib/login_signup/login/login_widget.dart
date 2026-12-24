@@ -99,8 +99,7 @@ class _LoginWidgetState extends State<LoginWidget> {
           child: CleroTextLink(
             text: 'Forgot your password?',
             link: '  Click here.',
-            onTap: () =>
-                context.goWithoutAnimation(ForgotPasswordWidget.routeName),
+            onTap: () => context.openPage(ForgotPasswordWidget.routeName),
           ),
         ),
         const SizedBox(height: 16.0),
@@ -110,8 +109,7 @@ class _LoginWidgetState extends State<LoginWidget> {
           child: CleroTextLink(
             text: 'Don\'t have an account? ',
             link: '  Sign Up.',
-            onTap: () =>
-                context.goWithoutAnimation(CreateAccount1Widget.routeName),
+            onTap: () => context.openPage(CreateAccount1Widget.routeName),
           ),
         ),
       ],
@@ -140,6 +138,10 @@ class _LoginWidgetState extends State<LoginWidget> {
 
     // Unverified emails are allowed in for now: email verification is not
     // fully set up yet.
-    context.goNamedAuth(DashboardWidget.routeName, context.mounted);
+    context.goNamedAuth(
+      DashboardWidget.routeName,
+      context.mounted,
+      extra: withoutAnimation,
+    );
   }
 }

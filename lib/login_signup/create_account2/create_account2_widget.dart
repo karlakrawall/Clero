@@ -64,7 +64,7 @@ class _CreateAccount2WidgetState extends State<CreateAccount2Widget> {
       scaffoldKey: scaffoldKey,
       title: 'Create an account',
       step: 'step 2/2',
-      onBack: () => context.goWithoutAnimation(CreateAccount1Widget.routeName),
+      onBack: () => context.closePage(CreateAccount1Widget.routeName),
       children: [
         CleroTextField(
           label: 'Password',
@@ -115,10 +115,7 @@ class _CreateAccount2WidgetState extends State<CreateAccount2Widget> {
           text:
               'By selecting Create Account, I agree to Clero\'s terms & conditions and privacy policy.',
           // Opened on top of this page, which keeps the email and passwords.
-          onTap: () => context.pushNamed(
-            TermsAndConditionsWidget.routeName,
-            extra: withoutAnimation,
-          ),
+          onTap: () => context.openPage(TermsAndConditionsWidget.routeName),
         ),
         const SizedBox(height: 24.0),
         CleroButton(text: 'Create Account', onPressed: _createAccount),

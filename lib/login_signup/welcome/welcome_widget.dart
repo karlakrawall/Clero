@@ -105,14 +105,14 @@ class _WelcomeWidgetState extends State<WelcomeWidget> {
                           const SizedBox(height: 48.0),
                           CleroButton.white(
                             text: 'Create Account',
-                            onPressed: () async => context.goWithoutAnimation(
-                                CreateAccount1Widget.routeName),
+                            onPressed: () async => context
+                                .openPage(CreateAccount1Widget.routeName),
                           ),
                           const SizedBox(height: 12.0),
                           CleroButton.outlined(
                             text: 'Login',
-                            onPressed: () async => context
-                                .goWithoutAnimation(LoginWidget.routeName),
+                            onPressed: () async =>
+                                context.openPage(LoginWidget.routeName),
                           ),
                           const SizedBox(height: 24.0),
                         ],

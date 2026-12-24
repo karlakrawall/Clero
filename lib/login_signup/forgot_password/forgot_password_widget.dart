@@ -1,3 +1,4 @@
+import '/components/clero_navigation.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/components/clero_button.dart';
 import '/components/clero_form_page.dart';
@@ -48,7 +49,7 @@ class _ForgotPasswordWidgetState extends State<ForgotPasswordWidget> {
       title: 'Forgot Password',
       help:
           'We will send you an email with a link to reset your password, please enter the email associated with your account below.',
-      onBack: () => context.pushNamed(LoginWidget.routeName),
+      onBack: () => context.closePage(LoginWidget.routeName),
       children: [
         CleroTextField(
           label: 'Your email address...',

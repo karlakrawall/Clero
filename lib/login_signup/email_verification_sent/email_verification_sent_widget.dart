@@ -1,3 +1,4 @@
+import '/components/clero_navigation.dart';
 import '/auth/firebase_auth/email_verification.dart';
 import '/components/clero_button.dart';
 import '/components/clero_form_page.dart';
@@ -60,7 +61,7 @@ class _EmailVerificationSentWidgetState
               return;
             }
             if (verified == true) {
-              context.goNamed(DashboardWidget.routeName);
+              context.goWithoutAnimation(DashboardWidget.routeName);
               return;
             }
             ScaffoldMessenger.of(context)
@@ -89,7 +90,7 @@ class _EmailVerificationSentWidgetState
         ),
         CleroTextLink(
           text: 'Verify later',
-          onTap: () => context.goNamed(DashboardWidget.routeName),
+          onTap: () => context.goWithoutAnimation(DashboardWidget.routeName),
         ),
       ],
     );

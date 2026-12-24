@@ -49,7 +49,7 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
       title: 'Change Password',
       help:
           'We will send you an email with a link to reset your password, please enter the email associated with your account below.',
-      onBack: () => context.goWithoutAnimation(ProfileWidget.routeName),
+      onBack: () => context.closePage(ProfileWidget.routeName),
       children: [
         CleroTextField(
           label: 'Your email address...',
@@ -73,7 +73,7 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
               email: _model.emailAddressTextController.text,
               context: context,
             );
-            context.goWithoutAnimation(ChangePasswordEmailSentWidget.routeName);
+            context.openPage(ChangePasswordEmailSentWidget.routeName);
           },
         ),
       ],

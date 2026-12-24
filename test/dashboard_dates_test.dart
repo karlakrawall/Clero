@@ -1,3 +1,4 @@
+import 'package:clero/custom_code/actions/calculate_grace_period.dart';
 import 'package:clero/custom_code/actions/calculate_recency_date.dart';
 import 'package:clero/custom_code/actions/calculate_recency_date_r_g_c.dart';
 import 'package:clero/flutter_flow/custom_functions.dart';
@@ -36,8 +37,24 @@ void main() {
         () async {
       expect(await calculateRecencyDateRGC('January', '2027'), '29.02.2028');
       expect(await calculateRecencyDateRGC('July', '2026'), '31.08.2027');
-      expect(await calculateRecencyDateRGC('November', '2026'), '31.12.2027');
+      expect(await calculateRecencyDateRGC('October', '2026'), '30.11.2027');
     });
+
+    test('a November RGC expires in November', () async {
+      final expiry = await calculateRecencyDateRGC('November', '2026');
+      expect(expiry, '30.11.2027');
+      expect(getRecencyFPDeadline(expiry), '03.10.2027');
+    });
+  });
+
+  test('the grace period is the RGC month and the months around it', () {
+    expect(calculateGracePeriod('January'), 'December, January, February');
+    expect(calculateGracePeriod('June'), 'May, June, July');
+    expect(calculateGracePeriod('July'), 'June, July, August');
+    expect(calculateGracePeriod('October'), 'September, October, November');
+    expect(calculateGracePeriod('November'), 'October, November');
+    expect(calculateGracePeriod('December'), 'December, January');
+    expect(calculateGracePeriod(''), '');
   });
 
   test('the medical status never mentions the RGC', () {

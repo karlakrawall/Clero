@@ -77,6 +77,9 @@ class FakeAuth extends FirebaseAuthPlatform {
       this;
 
   @override
+  Stream<UserPlatform?> authStateChanges() => const Stream.empty();
+
+  @override
   Future<UserCredentialPlatform> signInWithEmailAndPassword(
     String email,
     String password,
@@ -157,8 +160,10 @@ class _FakeUser extends UserPlatform {
   }
 }
 
-/// Every user already has a profile document, and writes are ignored.
+/// Every user already has a profile document. Writes only go to [updates].
 class FakeFirestore extends FirebaseFirestorePlatform {
+  static final updates = <Map<String, dynamic>>[];
+
   @override
   FirebaseFirestorePlatform delegateFor({
     required FirebaseApp app,
@@ -198,5 +203,9 @@ class _FakeDocument extends DocumentReferencePlatform {
       );
 
   @override
-  Future<void> update(Map<FieldPath, dynamic> data) async {}
+  Future<void> update(Map<FieldPath, dynamic> data) async =>
+      FakeFirestore.updates.add({
+        for (final MapEntry(:key, :value) in data.entries)
+          key.components.join('.'): value,
+      });
 }

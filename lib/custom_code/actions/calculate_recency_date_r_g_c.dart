@@ -37,10 +37,15 @@ Future<String> calculateRecencyDateRGC(
     }
 
     // Calculate the validity date
-    // Valid until the end of the following month, one year later. A December
-    // RGC therefore expires in January of the year after that.
+    // Valid until the end of the grace period, one year later. That is the
+    // following month, so January of the year after that for a December RGC.
+    // The grace period of a November RGC ends in November.
     int validityYear = (monthNumber == 12) ? year + 2 : year + 1;
-    int validityMonth = (monthNumber == 12) ? 1 : monthNumber + 1;
+    int validityMonth = switch (monthNumber) {
+      11 => 11,
+      12 => 1,
+      _ => monthNumber + 1,
+    };
     int lastDay = DateTime(validityYear, validityMonth + 1, 0)
         .day; // Get last day of the month
 

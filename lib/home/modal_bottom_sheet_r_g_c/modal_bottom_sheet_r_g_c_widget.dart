@@ -1,6 +1,7 @@
 import '/auth/firebase_auth/auth_util.dart';
 import '/components/clero_card.dart';
 import '/components/clero_expiry_sheet.dart';
+import '/custom_code/actions/index.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/home/modal_bottom_sheet_add_r_g_c/modal_bottom_sheet_add_r_g_c_widget.dart';
 import '/flutter_flow/custom_functions.dart' as functions;
@@ -59,7 +60,8 @@ class _ModalBottomSheetRGCWidgetState extends State<ModalBottomSheetRGCWidget> {
               ),
               CleroDetailRow(
                 'Grace Period',
-                valueOrDefault(currentUserDocument?.rgcGracePeriod, ''),
+                // Not the saved one, which can be from before a correction.
+                calculateGracePeriod(month),
                 icon: Icons.date_range_outlined,
               ),
               CleroDetailRow(

@@ -117,30 +117,101 @@ abstract class FlutterFlowTheme {
   Typography get typography => ThemeTypography(this);
 }
 
-class LightModeTheme extends FlutterFlowTheme {
-  @Deprecated('Use primary instead')
-  Color get primaryColor => primary;
-  @Deprecated('Use secondary instead')
-  Color get secondaryColor => secondary;
-  @Deprecated('Use tertiary instead')
-  Color get tertiaryColor => tertiary;
+/// The colours of the app. Use these instead of writing colour values in pages.
+abstract class CleroColors {
+  static const background = Color(0xFFF5F4F9);
+  static const surface = Color(0xFFFFFFFF);
+  static const ink = Color(0xFF211738);
+  static const slate = Color(0xFF635B77);
+  static const nightViolet = Color(0xFF3A2170);
+  static const violet = Color(0xFF6B3FBF);
+  static const violetTint = Color(0xFFEEE8FA);
+  static const noticeTint = Color(0xFFE6DDF7);
 
-  late Color primary = const Color(0xFF4B39EF);
-  late Color secondary = const Color(0xFF39D2C0);
-  late Color tertiary = const Color(0xFFEE8B60);
-  late Color alternate = const Color(0xFFE0E3E7);
-  late Color primaryText = const Color(0xFF14181B);
-  late Color secondaryText = const Color(0xFF57636C);
-  late Color primaryBackground = const Color(0xFFF1F4F8);
-  late Color secondaryBackground = const Color(0xFFFFFFFF);
-  late Color accent1 = const Color(0x4C4B39EF);
-  late Color accent2 = const Color(0x4D39D2C0);
-  late Color accent3 = const Color(0x4DEE8B60);
+  /// Secondary text and dividers on [nightViolet].
+  static const lilacText = Color(0xFFD9CFF0);
+  static const violetLine = Color(0xFF574089);
+
+  /// Dividers and bar track on white.
+  static const line = Color(0xFFECE9F3);
+  static const switchOff = Color(0xFF8A839B);
+  static const airportBorder = Color(0xFFD9D0EC);
+  static const danger = Color(0xFFB83232);
+  static const routeDash = Color(0xFFA99BCB);
+  static const panelLine = Color(0xFFE0DBEC);
+  static const panelDivider = Color(0xFFD9D3E6);
+
+  static const statusRed = Color(0xFFD64545);
+  static const statusOrange = Color(0xFFE08A1E);
+  static const statusGreen = Color(0xFF2F8F6B);
+  static const statusRedOnViolet = Color(0xFFFF6B6B);
+  static const statusOrangeOnViolet = Color(0xFFFFB547);
+  static const statusGreenOnViolet = Color(0xFF5FD3A0);
+}
+
+/// The text styles of the app. Montserrat for headings, Manrope for the rest.
+/// Line heights are given in points, as in the design.
+abstract class CleroText {
+  static const _tabular = [FontFeature.tabularFigures()];
+
+  static TextStyle _montserrat(double size, FontWeight weight,
+          {double? line}) =>
+      GoogleFonts.montserrat(
+        color: CleroColors.ink,
+        fontSize: size,
+        fontWeight: weight,
+        height: line == null ? null : line / size,
+        letterSpacing: 0.0,
+        fontFeatures: _tabular,
+      );
+
+  static TextStyle _manrope(double size, FontWeight weight, {double? line}) =>
+      GoogleFonts.manrope(
+        color: CleroColors.ink,
+        fontSize: size,
+        fontWeight: weight,
+        height: line == null ? null : line / size,
+        letterSpacing: 0.0,
+        fontFeatures: _tabular,
+      );
+
+  static TextStyle get pageTitle => _montserrat(28, FontWeight.w700, line: 34);
+  static TextStyle get wordmark =>
+      _montserrat(22, FontWeight.w700).copyWith(color: CleroColors.violet);
+  static TextStyle get sectionTitle => _montserrat(18, FontWeight.w600);
+  static TextStyle get cardTitle => _montserrat(20, FontWeight.w600);
+  static TextStyle get deadlineDate =>
+      _montserrat(40, FontWeight.w700, line: 48);
+  static TextStyle get rowTitle => _manrope(17, FontWeight.w700, line: 24);
+  static TextStyle get body => _manrope(16, FontWeight.w500, line: 24);
+  static TextStyle get bodyBold => _manrope(16, FontWeight.w700, line: 24);
+  static TextStyle get button => _manrope(17, FontWeight.w700);
+  static TextStyle get help => _manrope(15, FontWeight.w400, line: 22)
+      .copyWith(color: CleroColors.slate);
+  static TextStyle get caption =>
+      _manrope(14, FontWeight.w400).copyWith(color: CleroColors.slate);
+  static TextStyle get smallCaption => _manrope(13, FontWeight.w500, line: 18)
+      .copyWith(color: CleroColors.slate);
+  static TextStyle get tabLabel => _manrope(12, FontWeight.w600);
+}
+
+class LightModeTheme extends FlutterFlowTheme {
+  late Color primary = CleroColors.violet;
+  late Color secondary = CleroColors.nightViolet;
+  late Color tertiary = CleroColors.statusOrange;
+  late Color alternate = CleroColors.line;
+  late Color primaryText = CleroColors.ink;
+  late Color secondaryText = CleroColors.slate;
+  late Color primaryBackground = CleroColors.background;
+  late Color secondaryBackground = CleroColors.surface;
+  late Color accent1 = CleroColors.violetTint;
+  late Color accent2 = CleroColors.noticeTint;
+  late Color accent3 = CleroColors.airportBorder;
   late Color accent4 = const Color(0xCCFFFFFF);
-  late Color success = const Color(0xFF249689);
-  late Color warning = const Color(0xFFF9CF58);
-  late Color error = const Color(0xFFFF5963);
-  late Color info = const Color(0xFFFFFFFF);
+  late Color success = CleroColors.statusGreen;
+  late Color warning = CleroColors.statusOrange;
+  late Color error = CleroColors.danger;
+  late Color info = CleroColors.surface;
 }
 
 abstract class Typography {
@@ -181,138 +252,115 @@ class ThemeTypography extends Typography {
 
   final FlutterFlowTheme theme;
 
-  String get displayLargeFamily => 'Inter Tight';
+  String get displayLargeFamily => 'Montserrat';
   TextStyle get displayLarge => GoogleFonts.getFont(
-        'Inter Tight',
+        'Montserrat',
         color: theme.primaryText,
         fontWeight: FontWeight.w600,
         fontSize: 64.0,
       );
-  String get displayMediumFamily => 'Inter Tight';
+  String get displayMediumFamily => 'Montserrat';
   TextStyle get displayMedium => GoogleFonts.getFont(
-        'Inter Tight',
+        'Montserrat',
         color: theme.primaryText,
         fontWeight: FontWeight.w600,
         fontSize: 44.0,
       );
-  String get displaySmallFamily => 'Inter Tight';
+  String get displaySmallFamily => 'Montserrat';
   TextStyle get displaySmall => GoogleFonts.getFont(
-        'Inter Tight',
+        'Montserrat',
         color: theme.primaryText,
         fontWeight: FontWeight.w600,
         fontSize: 36.0,
       );
-  String get headlineLargeFamily => 'Inter Tight';
+  String get headlineLargeFamily => 'Montserrat';
   TextStyle get headlineLarge => GoogleFonts.getFont(
-        'Inter Tight',
+        'Montserrat',
         color: theme.primaryText,
         fontWeight: FontWeight.w600,
         fontSize: 32.0,
       );
-  String get headlineMediumFamily => 'Inter Tight';
+  String get headlineMediumFamily => 'Montserrat';
   TextStyle get headlineMedium => GoogleFonts.getFont(
-        'Inter Tight',
+        'Montserrat',
         color: theme.primaryText,
         fontWeight: FontWeight.w600,
         fontSize: 28.0,
       );
-  String get headlineSmallFamily => 'Inter Tight';
+  String get headlineSmallFamily => 'Montserrat';
   TextStyle get headlineSmall => GoogleFonts.getFont(
-        'Inter Tight',
+        'Montserrat',
         color: theme.primaryText,
         fontWeight: FontWeight.w600,
         fontSize: 24.0,
       );
-  String get titleLargeFamily => 'Inter Tight';
+  String get titleLargeFamily => 'Montserrat';
   TextStyle get titleLarge => GoogleFonts.getFont(
-        'Inter Tight',
+        'Montserrat',
         color: theme.primaryText,
         fontWeight: FontWeight.w600,
         fontSize: 20.0,
       );
-  String get titleMediumFamily => 'Inter Tight';
+  String get titleMediumFamily => 'Montserrat';
   TextStyle get titleMedium => GoogleFonts.getFont(
-        'Inter Tight',
+        'Montserrat',
         color: theme.info,
         fontWeight: FontWeight.w600,
         fontSize: 18.0,
       );
-  String get titleSmallFamily => 'Inter Tight';
+  String get titleSmallFamily => 'Manrope';
   TextStyle get titleSmall => GoogleFonts.getFont(
-        'Inter Tight',
+        'Manrope',
         color: theme.info,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         fontSize: 16.0,
       );
-  String get labelLargeFamily => 'Inter';
+  String get labelLargeFamily => 'Manrope';
   TextStyle get labelLarge => GoogleFonts.getFont(
-        'Inter',
+        'Manrope',
         color: theme.secondaryText,
         fontWeight: FontWeight.normal,
         fontSize: 16.0,
       );
-  String get labelMediumFamily => 'Inter';
+  String get labelMediumFamily => 'Manrope';
   TextStyle get labelMedium => GoogleFonts.getFont(
-        'Inter',
+        'Manrope',
         color: theme.secondaryText,
         fontWeight: FontWeight.normal,
         fontSize: 14.0,
       );
-  String get labelSmallFamily => 'Inter';
+  String get labelSmallFamily => 'Manrope';
   TextStyle get labelSmall => GoogleFonts.getFont(
-        'Inter',
+        'Manrope',
         color: theme.secondaryText,
         fontWeight: FontWeight.normal,
         fontSize: 12.0,
       );
-  String get bodyLargeFamily => 'Inter';
+  String get bodyLargeFamily => 'Manrope';
   TextStyle get bodyLarge => GoogleFonts.getFont(
-        'Inter',
+        'Manrope',
         color: theme.primaryText,
         fontWeight: FontWeight.normal,
         fontSize: 16.0,
       );
-  String get bodyMediumFamily => 'Inter';
+  String get bodyMediumFamily => 'Manrope';
   TextStyle get bodyMedium => GoogleFonts.getFont(
-        'Inter',
+        'Manrope',
         color: theme.primaryText,
         fontWeight: FontWeight.normal,
         fontSize: 14.0,
       );
-  String get bodySmallFamily => 'Inter';
+  String get bodySmallFamily => 'Manrope';
   TextStyle get bodySmall => GoogleFonts.getFont(
-        'Inter',
+        'Manrope',
         color: theme.primaryText,
         fontWeight: FontWeight.normal,
         fontSize: 12.0,
       );
 }
 
-class DarkModeTheme extends FlutterFlowTheme {
-  @Deprecated('Use primary instead')
-  Color get primaryColor => primary;
-  @Deprecated('Use secondary instead')
-  Color get secondaryColor => secondary;
-  @Deprecated('Use tertiary instead')
-  Color get tertiaryColor => tertiary;
-
-  late Color primary = const Color(0xFF4B39EF);
-  late Color secondary = const Color(0xFF39D2C0);
-  late Color tertiary = const Color(0xFFEE8B60);
-  late Color alternate = const Color(0xFF262D34);
-  late Color primaryText = const Color(0xFFFFFFFF);
-  late Color secondaryText = const Color(0xFF95A1AC);
-  late Color primaryBackground = const Color(0xFF1D2428);
-  late Color secondaryBackground = const Color(0xFF14181B);
-  late Color accent1 = const Color(0x4C4B39EF);
-  late Color accent2 = const Color(0x4D39D2C0);
-  late Color accent3 = const Color(0x4DEE8B60);
-  late Color accent4 = const Color(0xB2262D34);
-  late Color success = const Color(0xFF249689);
-  late Color warning = const Color(0xFFF9CF58);
-  late Color error = const Color(0xFFFF5963);
-  late Color info = const Color(0xFFFFFFFF);
-}
+/// The app has one look, also when the phone is set to dark mode.
+class DarkModeTheme extends LightModeTheme {}
 
 extension TextStyleHelper on TextStyle {
   TextStyle override({

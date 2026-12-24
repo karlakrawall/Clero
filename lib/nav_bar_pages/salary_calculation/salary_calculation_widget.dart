@@ -431,7 +431,7 @@ class _AirportButton extends StatelessWidget {
                 const SizedBox(width: 6.0),
                 Text(
                   airport,
-                  style: CleroText.body.copyWith(fontWeight: FontWeight.w600),
+                  style: CleroText.bodySemiBold,
                 ),
               ],
             ),

@@ -24,7 +24,7 @@ class CleroNotice extends StatelessWidget {
             Flexible(
               child: Text(
                 text,
-                style: CleroText.body.copyWith(fontWeight: FontWeight.w600),
+                style: CleroText.bodySemiBold,
               ),
             ),
           ],

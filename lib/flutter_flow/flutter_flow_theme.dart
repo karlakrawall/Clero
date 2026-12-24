@@ -184,6 +184,7 @@ abstract class CleroText {
       _montserrat(40, FontWeight.w700, line: 48);
   static TextStyle get rowTitle => _manrope(17, FontWeight.w700, line: 24);
   static TextStyle get body => _manrope(16, FontWeight.w500, line: 24);
+  static TextStyle get bodySemiBold => _manrope(16, FontWeight.w600, line: 24);
   static TextStyle get bodyBold => _manrope(16, FontWeight.w700, line: 24);
   static TextStyle get button => _manrope(17, FontWeight.w700);
   static TextStyle get help => _manrope(15, FontWeight.w400, line: 22)

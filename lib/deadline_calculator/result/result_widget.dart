@@ -156,9 +156,8 @@ class _ResultWidgetState extends State<ResultWidget> {
               child: Text(
                 valueOrDefault<String>(widget.daysRemaining, 'INVALID'),
                 textAlign: TextAlign.center,
-                style: CleroText.body.copyWith(
+                style: CleroText.bodySemiBold.copyWith(
                   fontSize: 18.0,
-                  fontWeight: FontWeight.w600,
                   color: CleroColors.lilacText,
                 ),
               ),

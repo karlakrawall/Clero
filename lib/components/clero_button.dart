@@ -11,7 +11,8 @@ class CleroButton extends StatelessWidget {
     required this.onPressed,
     this.showSpinner = true,
   })  : color = CleroColors.violet,
-        textColor = Colors.white;
+        textColor = Colors.white,
+        borderColor = Colors.transparent;
 
   /// For violet cards.
   const CleroButton.white({
@@ -20,13 +21,25 @@ class CleroButton extends StatelessWidget {
     required this.onPressed,
     this.showSpinner = true,
   })  : color = Colors.white,
-        textColor = CleroColors.violet;
+        textColor = CleroColors.violet,
+        borderColor = Colors.transparent;
+
+  /// For a step that can't be undone.
+  const CleroButton.danger({
+    super.key,
+    required this.text,
+    required this.onPressed,
+    this.showSpinner = true,
+  })  : color = Colors.white,
+        textColor = CleroColors.danger,
+        borderColor = CleroColors.danger;
 
   final String text;
   final Future<void> Function()? onPressed;
   final bool showSpinner;
   final Color color;
   final Color textColor;
+  final Color borderColor;
 
   @override
   Widget build(BuildContext context) => FFButtonWidget(
@@ -40,6 +53,7 @@ class CleroButton extends StatelessWidget {
           color: color,
           textStyle: CleroText.button.copyWith(color: textColor),
           elevation: 0.0,
+          borderSide: BorderSide(color: borderColor, width: 1.5),
           borderRadius: BorderRadius.circular(16.0),
         ),
       );

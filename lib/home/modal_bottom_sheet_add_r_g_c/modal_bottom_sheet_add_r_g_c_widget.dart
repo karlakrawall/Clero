@@ -7,6 +7,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/form_field_controller.dart';
 import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
+import '/home/rgc_aircraft/rgc_aircraft_sheet.dart';
 import 'package:flutter/material.dart';
 import 'modal_bottom_sheet_add_r_g_c_model.dart';
 export 'modal_bottom_sheet_add_r_g_c_model.dart';
@@ -84,14 +85,17 @@ class _ModalBottomSheetAddRGCWidgetState
       return;
     }
     _model.recencyDateRGC = await actions.calculateRecencyDateRGC(month, year);
-    _model.gracePeriod = await actions.calculateGracePeriod(month, year);
+    _model.gracePeriod = actions.calculateGracePeriod(month);
     await currentUserReference!.update(createUsersRecordData(
       lastMonthRGC: month,
       lastYearRGC: year,
       recencyDateRGC: _model.recencyDateRGC,
       rgcGracePeriod: _model.gracePeriod,
     ));
+    if (!mounted) {
+      return;
+    }
     Navigator.pop(context);
-    safeSetState(() {});
+    await showCleroSheet(context, RgcAircraftSheet(month: month, year: year));
   }
 }

@@ -63,6 +63,7 @@ class CleroSheet extends StatefulWidget {
     this.hasCross = false,
     this.button,
     String? closeText,
+    this.hasEqualButtons = false,
     required this.children,
   }) : closeText = closeText ?? (button == null ? 'Close' : 'Cancel');
 
@@ -73,6 +74,10 @@ class CleroSheet extends StatefulWidget {
 
   /// "Cancel" if the [button] saves an entry, and "Close" without a [button].
   final String closeText;
+
+  /// Gives a long [closeText] as much room as the [button], which is otherwise
+  /// twice as wide.
+  final bool hasEqualButtons;
 
   /// The content below the [title], with a gap of 16 in between.
   final List<Widget> children;
@@ -265,7 +270,7 @@ class _CleroSheetState extends State<CleroSheet> {
             children: [
               Expanded(child: close),
               const SizedBox(width: 12.0),
-              Expanded(flex: 2, child: button),
+              Expanded(flex: widget.hasEqualButtons ? 1 : 2, child: button),
             ],
           );
   }

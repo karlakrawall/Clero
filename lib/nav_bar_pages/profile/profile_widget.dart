@@ -61,8 +61,8 @@ class _ProfileWidgetState extends State<ProfileWidget> {
     super.dispose();
   }
 
-  Future<void> _openSheet(Widget sheet, double heightFactor) async {
-    await showCleroSheet(context, sheet, heightFactor);
+  Future<void> _openSheet(Widget sheet) async {
+    await showCleroSheet(context, sheet);
     safeSetState(() {});
   }
 
@@ -88,7 +88,6 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                 showWarningTextRadioOutput: false,
                 showWarningTextDateOutput: false,
               ),
-              0.45,
             ),
           ),
           child: AuthUserStreamWidget(builder: (context) => _aircraftTypes()),
@@ -188,7 +187,6 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                   showWarningTextRadioOutput: false,
                   showWarningTextDateOutput: false,
                 ),
-                0.45,
               ),
             ),
       child: CleroCard(
@@ -208,14 +206,13 @@ class _ProfileWidgetState extends State<ProfileWidget> {
           if (vacation == '')
             CleroAddRow(
               title: 'Add your vacation entitlement',
-              onTap: () => _openSheet(
-                  ModalBottomSheetAddVacationEntitlementWidget(), 0.55),
+              onTap: () =>
+                  _openSheet(ModalBottomSheetAddVacationEntitlementWidget()),
             ),
           if (baseSalary == '')
             CleroAddRow(
               title: 'Add your base salary',
-              onTap: () =>
-                  _openSheet(ModalBottomSheetAddBaseSalaryWidget(), 0.5),
+              onTap: () => _openSheet(ModalBottomSheetAddBaseSalaryWidget()),
             ),
         ],
       ),

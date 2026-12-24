@@ -1,9 +1,9 @@
-import '';
 import '/components/clero_button.dart';
 import '/components/clero_card.dart';
 import '/components/clero_nav_bar.dart';
 import '/components/clero_radio_row.dart';
 import '/components/clero_tab_page.dart';
+import '/components/clero_date_field.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/custom_code/actions/index.dart' as actions;
@@ -88,7 +88,7 @@ class _DeadlineCalculatorWidgetState extends State<DeadlineCalculatorWidget> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CleroCard(rows: [_startDate()]),
+              CleroDateField(date: _model.datePicked, onPick: _pickDate),
               if (_model.showWarningTextDate && hasNoDate)
                 _warning('Please choose a date '),
             ],
@@ -122,78 +122,18 @@ class _DeadlineCalculatorWidgetState extends State<DeadlineCalculatorWidget> {
         ),
       );
 
-  Widget _startDate() => Container(
-        constraints: const BoxConstraints(minHeight: 64.0),
-        padding: const EdgeInsets.fromLTRB(16.0, 10.0, 10.0, 10.0),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                dateTimeFormat("d/M/y", _model.datePicked),
-                style: CleroText.body,
-              ),
-            ),
-            Semantics(
-              button: true,
-              label: 'Open calendar',
-              child: Material(
-                color: CleroColors.violetTint,
-                borderRadius: BorderRadius.circular(12.0),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: _pickDate,
-                  child: SizedBox(
-                    width: 44.0,
-                    height: 44.0,
-                    child: Center(
-                      child: Container(
-                        width: 24.0,
-                        height: 24.0,
-                        decoration: const BoxDecoration(
-                          image: DecorationImage(
-                            fit: BoxFit.cover,
-                            image:
-                                AssetImage('assets/images/calendar_month.png'),
-                            colorFilter: ColorFilter.mode(
-                                CleroColors.violet, BlendMode.srcIn),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-
   Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: getCurrentTimestamp,
+    final picked = await showCleroDatePicker(
+      context,
       firstDate: getCurrentTimestamp,
       lastDate: DateTime(2050),
-      builder: (context, child) => wrapInMaterialDatePickerTheme(
-        context,
-        child!,
-        headerBackgroundColor: CleroColors.nightViolet,
-        headerForegroundColor: Colors.white,
-        headerTextStyle: CleroText.pageTitle,
-        pickerBackgroundColor: CleroColors.surface,
-        pickerForegroundColor: CleroColors.ink,
-        selectedDateTimeBackgroundColor: CleroColors.violet,
-        selectedDateTimeForegroundColor: Colors.white,
-        actionButtonForegroundColor: CleroColors.violet,
-        iconSize: 24.0,
-      ),
     );
     // Cancelled: keep the date chosen before.
     if (picked == null) {
       return;
     }
     safeSetState(() {
-      _model.datePicked = DateTime(picked.year, picked.month, picked.day);
+      _model.datePicked = picked;
       _model.selectedDate = dateTimeFormat("d/M/y", _model.datePicked);
       _model.showWarningTextDate = false;
     });

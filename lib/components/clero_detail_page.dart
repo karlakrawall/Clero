@@ -11,12 +11,16 @@ class CleroDetailPage extends StatelessWidget {
     this.scaffoldKey,
     required this.title,
     required this.onBack,
+    this.action,
     required this.children,
   });
 
   final GlobalKey<ScaffoldState>? scaffoldKey;
   final String title;
   final VoidCallback onBack;
+
+  /// A button of 44 x 44 on the right of the title.
+  final Widget? action;
   final List<Widget> children;
 
   @override
@@ -49,7 +53,7 @@ class CleroDetailPage extends StatelessWidget {
                             style: CleroText.cardTitle,
                           ),
                         ),
-                        const SizedBox(width: 44.0),
+                        action ?? const SizedBox(width: 44.0),
                       ],
                     ),
                   ),

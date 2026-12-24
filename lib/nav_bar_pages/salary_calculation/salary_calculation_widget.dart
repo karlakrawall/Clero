@@ -68,8 +68,8 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
     super.dispose();
   }
 
-  Future<void> _openSheet(Widget sheet, double heightFactor) async {
-    await showCleroSheet(context, sheet, heightFactor);
+  Future<void> _openSheet(Widget sheet) async {
+    await showCleroSheet(context, sheet);
     safeSetState(() {});
   }
 
@@ -106,7 +106,6 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
                     showWarningTextRadioOutput: false,
                     showWarningTextDateOutput: false,
                   ),
-                  0.45,
                 ),
               ),
               child: AuthUserStreamWidget(builder: (context) => _salary()),
@@ -152,8 +151,7 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
             title: 'Base Salary',
             amount: baseSalary,
             unit: 'CHF',
-            onEdit: () =>
-                _openSheet(ModalBottomSheetAddBaseSalaryWidget(), 0.5),
+            onEdit: () => _openSheet(ModalBottomSheetAddBaseSalaryWidget()),
           ),
         if (vacation != '')
           CleroAmountRow(
@@ -161,18 +159,18 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
             amount: vacation,
             unit: '%',
             onEdit: () =>
-                _openSheet(ModalBottomSheetAddVacationEntitlementWidget(), 0.5),
+                _openSheet(ModalBottomSheetAddVacationEntitlementWidget()),
           ),
         if (baseSalary == '' || baseSalary == '""')
           CleroAddRow(
             title: 'Add your base salary',
-            onTap: () => _openSheet(ModalBottomSheetAddBaseSalaryWidget(), 0.5),
+            onTap: () => _openSheet(ModalBottomSheetAddBaseSalaryWidget()),
           ),
         if (vacation == '' || vacation == '0')
           CleroAddRow(
             title: 'Add your vacation entitelment',
-            onTap: () => _openSheet(
-                ModalBottomSheetAddVacationEntitlementWidget(), 0.55),
+            onTap: () =>
+                _openSheet(ModalBottomSheetAddVacationEntitlementWidget()),
           ),
       ],
     );
@@ -198,7 +196,7 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
                 _CategoryButton(
                   text: 'Add block hours',
                   onTap: () =>
-                      _openSheet(ModalBottomSheetAddBlockHoursWidget(), 0.55),
+                      _openSheet(ModalBottomSheetAddBlockHoursWidget()),
                 ),
                 _CategoryButton(
                   text: 'Add RGC',
@@ -216,8 +214,7 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
                 ),
                 _CategoryButton(
                   text: 'Add sick days',
-                  onTap: () =>
-                      _openSheet(ModalBottomSheetAddSickDaysWidget(), 0.55),
+                  onTap: () => _openSheet(ModalBottomSheetAddSickDaysWidget()),
                 ),
               ]),
               if (_model.addFlights) ...[
@@ -446,20 +443,6 @@ class _ScheduleRow extends StatelessWidget {
 
   final UserFlightsRecord entry;
 
-  /// Turns the black of the picture into [CleroColors.nightViolet] and keeps
-  /// its white plane.
-  static final _violetInsteadOfBlack = ColorFilter.matrix([
-    for (final (index, value) in [
-      CleroColors.nightViolet.r,
-      CleroColors.nightViolet.g,
-      CleroColors.nightViolet.b,
-    ].indexed) ...[
-      for (var i = 0; i < 4; i++) i == index ? 1.0 - value : 0.0,
-      value * 255.0,
-    ],
-    0.0, 0.0, 0.0, 1.0, 0.0, //
-  ]);
-
   @override
   Widget build(BuildContext context) {
     final isDays = entry.flightId == 'RGC' || entry.flightId == 'Sick';
@@ -479,7 +462,7 @@ class _ScheduleRow extends StatelessWidget {
                           constraints.maxWidth < 48.0
                               ? const SizedBox.shrink()
                               : ColorFiltered(
-                                  colorFilter: _violetInsteadOfBlack,
+                                  colorFilter: cleroVioletInsteadOfBlack,
                                   child: Image.asset(
                                     'assets/images/FlightTo.png',
                                     height: 34.0,

@@ -78,9 +78,72 @@ class CleroCard extends StatelessWidget {
       );
 }
 
-/// A row in a card with a name on the left and its value on the right.
+/// A row in a card with a name, and an [icon] if given, on the left and its
+/// value on the right.
 class CleroDetailRow extends StatelessWidget {
-  const CleroDetailRow(this.name, this.value, {super.key});
+  const CleroDetailRow(
+    this.name,
+    this.value, {
+    super.key,
+    this.icon,
+    this.onViolet = false,
+    this.isTotal = false,
+  });
+
+  final IconData? icon;
+  final bool onViolet;
+
+  /// Whether the row sums up the rows above.
+  final bool isTotal;
+  final String name;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final textColor = onViolet ? Colors.white : CleroColors.ink;
+    return Container(
+      constraints: const BoxConstraints(minHeight: 56.0),
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      child: Row(
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 24.0, color: CleroColors.violet),
+            const SizedBox(width: 12.0),
+          ],
+          // The value moves below the name when large text leaves no room.
+          Expanded(
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12.0,
+              children: [
+                Text(
+                  name,
+                  style: isTotal
+                      ? CleroText.bodyBold.copyWith(color: textColor)
+                      : CleroText.body.copyWith(
+                          color: onViolet
+                              ? CleroColors.lilacText
+                              : CleroColors.slate,
+                        ),
+                ),
+                Text(
+                  value,
+                  style: (isTotal ? CleroText.rowTitle : CleroText.bodyBold)
+                      .copyWith(color: textColor),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A tinted box with a name on the left and an important value on the right.
+class CleroHighlight extends StatelessWidget {
+  const CleroHighlight({super.key, required this.name, required this.value});
 
   final String name;
   final String value;
@@ -89,19 +152,17 @@ class CleroDetailRow extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         constraints: const BoxConstraints(minHeight: 56.0),
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+        decoration: BoxDecoration(
+          color: CleroColors.noticeTint,
+          borderRadius: BorderRadius.circular(16.0),
+        ),
         child: Row(
           children: [
-            Text(
-              name,
-              style: CleroText.body.copyWith(color: CleroColors.slate),
-            ),
+            Expanded(child: Text(name, style: CleroText.body)),
             const SizedBox(width: 12.0),
-            Expanded(
-              child: Text(
-                value,
-                textAlign: TextAlign.end,
-                style: CleroText.bodyBold,
-              ),
+            Text(
+              value,
+              style: CleroText.bodyBold.copyWith(color: CleroColors.violet),
             ),
           ],
         ),

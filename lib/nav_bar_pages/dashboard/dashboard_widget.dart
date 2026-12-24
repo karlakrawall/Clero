@@ -87,8 +87,8 @@ class _DashboardWidgetState extends State<DashboardWidget> {
     super.dispose();
   }
 
-  Future<void> _openSheet(Widget sheet, double heightFactor) async {
-    await showCleroSheet(context, sheet, heightFactor);
+  Future<void> _openSheet(Widget sheet) async {
+    await showCleroSheet(context, sheet);
     safeSetState(() {});
   }
 
@@ -192,7 +192,6 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                     showWarningTextRadioOutput: false,
                     showWarningTextDateOutput: false,
                   ),
-                  0.45,
                 ),
               ),
             ],
@@ -202,8 +201,7 @@ class _DashboardWidgetState extends State<DashboardWidget> {
           CleroAddRow(
             title: 'Add Aircraft Types',
             onViolet: true,
-            onTap: () =>
-                _openSheet(ModalBottomSheetAddAircraftTypeWidget(), 0.65),
+            onTap: () => _openSheet(ModalBottomSheetAddAircraftTypeWidget()),
           ),
         ...rows,
       ],
@@ -223,13 +221,13 @@ class _DashboardWidgetState extends State<DashboardWidget> {
               caption: 'Recent until',
               date: date,
               onViolet: true,
-              onTap: () => _openSheet(details, 0.65),
+              onTap: () => _openSheet(details),
             )
           : CleroAddRow(
               title: name,
               caption: 'Add your last flight',
               onViolet: true,
-              onTap: () => _openSheet(add, 0.65),
+              onTap: () => _openSheet(add),
             );
 
   Widget _rgcRow() {
@@ -239,13 +237,13 @@ class _DashboardWidgetState extends State<DashboardWidget> {
         title: 'RGC',
         caption: 'Valid until',
         date: date,
-        onTap: () => _openSheet(ModalBottomSheetRGCWidget(), 0.7),
+        onTap: () => _openSheet(ModalBottomSheetRGCWidget()),
       );
     }
     return CleroAddRow(
       title: date == '' ? 'Add RGC' : 'RGC',
       caption: date == '' ? null : 'Add your last RGC',
-      onTap: () => _openSheet(ModalBottomSheetAddRGCWidget(), 0.65),
+      onTap: () => _openSheet(ModalBottomSheetAddRGCWidget()),
     );
   }
 
@@ -257,13 +255,13 @@ class _DashboardWidgetState extends State<DashboardWidget> {
         title: 'Medical',
         caption: 'Valid until',
         date: deadline,
-        onTap: () => _openSheet(ModalBottomSheetMedicalWidget(), 0.55),
+        onTap: () => _openSheet(ModalBottomSheetMedicalWidget()),
       );
     }
     return CleroAddRow(
       title: hasDate ? 'Medical' : 'Add Medical',
       caption: hasDate ? 'Add your last Medical' : null,
-      onTap: () => _openSheet(ModalBottomSheetAddMedicalDateWidget(), 0.5),
+      onTap: () => _openSheet(ModalBottomSheetAddMedicalDateWidget()),
     );
   }
 

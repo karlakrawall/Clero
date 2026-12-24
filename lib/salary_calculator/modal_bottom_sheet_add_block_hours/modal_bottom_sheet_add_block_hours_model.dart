@@ -50,7 +50,5 @@ class ModalBottomSheetAddBlockHoursModel
 
     textFieldHoursFocusNode?.dispose();
     textFieldHoursTextController?.dispose();
-
-    textFieldMinutesFocusNode?.dispose();
   }
 }

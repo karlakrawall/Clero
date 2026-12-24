@@ -1,11 +1,12 @@
 import '/flutter_flow/flutter_flow_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-/// A white text field with its [label] above and an optional [error] below.
+/// A white text field with an optional [label] above and [error] below.
 class CleroTextField extends StatelessWidget {
   const CleroTextField({
     super.key,
-    required this.label,
+    this.label,
     required this.controller,
     required this.focusNode,
     this.hint,
@@ -15,9 +16,16 @@ class CleroTextField extends StatelessWidget {
     this.keyboardType,
     this.isHidden,
     this.onToggleHidden,
+    this.autofocus = false,
+    this.maxLength,
+    this.inputFormatters,
+    this.textInputAction,
+    this.textCapitalization = TextCapitalization.none,
+    this.textAlign = TextAlign.start,
+    this.onEditingComplete,
   });
 
-  final String label;
+  final String? label;
   final TextEditingController? controller;
   final FocusNode? focusNode;
   final String? hint;
@@ -30,15 +38,23 @@ class CleroTextField extends StatelessWidget {
   /// [onToggleHidden].
   final bool? isHidden;
   final VoidCallback? onToggleHidden;
+  final bool autofocus;
+  final int? maxLength;
+  final List<TextInputFormatter>? inputFormatters;
+  final TextInputAction? textInputAction;
+  final TextCapitalization textCapitalization;
+  final TextAlign textAlign;
+  final VoidCallback? onEditingComplete;
 
   @override
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4.0, 0.0, 4.0, 8.0),
-            child: Text(label, style: CleroText.bodySemiBold),
-          ),
+          if (label != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4.0, 0.0, 4.0, 8.0),
+              child: Text(label!, style: CleroText.bodySemiBold),
+            ),
           TextFormField(
             controller: controller,
             focusNode: focusNode,
@@ -46,10 +62,18 @@ class CleroTextField extends StatelessWidget {
             autofillHints: autofillHints,
             keyboardType: keyboardType,
             obscureText: isHidden ?? false,
+            autofocus: autofocus,
+            maxLength: maxLength,
+            inputFormatters: inputFormatters,
+            textInputAction: textInputAction,
+            textCapitalization: textCapitalization,
+            textAlign: textAlign,
+            onEditingComplete: onEditingComplete,
             style: CleroText.body,
             cursorColor: CleroColors.violet,
             decoration: InputDecoration(
               hintText: hint,
+              counterText: '',
               hintStyle: CleroText.body.copyWith(color: CleroColors.slate),
               filled: true,
               fillColor: CleroColors.surface,

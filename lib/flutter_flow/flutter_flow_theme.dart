@@ -180,6 +180,7 @@ abstract class CleroText {
       _montserrat(22, FontWeight.w700).copyWith(color: CleroColors.violet);
   static TextStyle get sectionTitle => _montserrat(18, FontWeight.w600);
   static TextStyle get cardTitle => _montserrat(20, FontWeight.w600);
+  static TextStyle get sheetTitle => _montserrat(22, FontWeight.w600, line: 28);
   static TextStyle get deadlineDate =>
       _montserrat(40, FontWeight.w700, line: 48);
   static TextStyle get rowTitle => _manrope(17, FontWeight.w700, line: 24);
@@ -417,3 +418,17 @@ ThemeData cleroThemeData(Brightness brightness) => ThemeData(
         selectionHandleColor: CleroColors.violet,
       ),
     );
+
+/// Turns the black of the picture into [CleroColors.nightViolet] and keeps
+/// its white plane.
+final cleroVioletInsteadOfBlack = ColorFilter.matrix([
+  for (final (index, value) in [
+    CleroColors.nightViolet.r,
+    CleroColors.nightViolet.g,
+    CleroColors.nightViolet.b,
+  ].indexed) ...[
+    for (var i = 0; i < 4; i++) i == index ? 1.0 - value : 0.0,
+    value * 255.0,
+  ],
+  0.0, 0.0, 0.0, 1.0, 0.0, //
+]);

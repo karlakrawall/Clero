@@ -7,11 +7,13 @@ class CleroTextLink extends StatelessWidget {
     super.key,
     this.text = '',
     this.link = '',
+    this.textAfter = '',
     required this.onTap,
   });
 
   final String text;
   final String link;
+  final String textAfter;
   final VoidCallback? onTap;
 
   @override
@@ -29,6 +31,7 @@ class CleroTextLink extends StatelessWidget {
                 text: link,
                 style: CleroText.bodyBold.copyWith(color: CleroColors.violet),
               ),
+              TextSpan(text: textAfter),
             ],
           ),
           textAlign: TextAlign.center,

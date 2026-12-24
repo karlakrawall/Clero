@@ -1,3 +1,4 @@
+import '/components/clero_sheet.dart';
 import '/flutter_flow/flutter_flow_drop_down.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/form_field_controller.dart';
@@ -44,7 +45,10 @@ class CleroDropDown extends StatelessWidget {
           FlutterFlowDropDown<String>(
             controller: controller,
             options: options,
-            onChanged: onChanged,
+            onChanged: (value) {
+              const SheetEntryChanged().dispatch(context);
+              onChanged(value);
+            },
             width: double.infinity,
             height: 56.0,
             textStyle: CleroText.body,

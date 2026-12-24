@@ -131,13 +131,15 @@ class CleroAddRow extends StatelessWidget {
                 height: 44.0,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: onViolet ? Colors.white : CleroColors.violetTint,
+                  color: onViolet
+                      ? CleroColors.highlightOnViolet
+                      : CleroColors.violetTint,
                   borderRadius: BorderRadius.circular(14.0),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.add_rounded,
                   size: 24.0,
-                  color: CleroColors.violet,
+                  color: onViolet ? Colors.white : CleroColors.violet,
                 ),
               ),
             ],

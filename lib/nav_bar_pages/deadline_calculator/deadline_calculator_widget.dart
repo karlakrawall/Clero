@@ -97,7 +97,6 @@ class _DeadlineCalculatorWidgetState extends State<DeadlineCalculatorWidget> {
           ),
         ),
       ],
-      isButtonBelowSide: true,
       button: CleroButton(
         text: 'Calculate Deadline',
         onPressed: _calculateDeadline,

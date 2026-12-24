@@ -18,7 +18,6 @@ class CleroTabPage extends StatelessWidget {
     this.sideBySideFrom = 720.0,
     this.isSideWider = false,
     this.button,
-    this.isButtonBelowSide = false,
   });
 
   final GlobalKey<ScaffoldState>? scaffoldKey;
@@ -33,12 +32,9 @@ class CleroTabPage extends StatelessWidget {
   final bool isSideWider;
 
   /// The main button. It sits above the navigation bar, or below the
-  /// [sections] when they fill the page.
+  /// [sections] when they fill the page. With two columns, it is below both, so
+  /// that people see that it comes after them, and always in view.
   final Widget? button;
-
-  /// Whether the [button] is below the [sideSections] when they are at the
-  /// side, and not below the [sections].
-  final bool isButtonBelowSide;
 
   bool _isSideBySide(BuildContext context) =>
       sideSections.isNotEmpty &&
@@ -69,9 +65,8 @@ class CleroTabPage extends StatelessWidget {
                       maxWidth:
                           isTabletSize(context) ? _maxWidth(context) : null,
                     ),
-                    Expanded(
-                      child: LayoutBuilder(builder: _scrollView),
-                    ),
+                    Flexible(child: LayoutBuilder(builder: _scrollView)),
+                    if (_isButtonFixed(context)) _fixedButton(context),
                   ],
                 ),
                 // Would cover the field above the keyboard.
@@ -83,17 +78,40 @@ class CleroTabPage extends StatelessWidget {
         ),
       );
 
+  bool _isButtonFixed(BuildContext context) =>
+      button != null && _isSideBySide(context);
+
+  /// The space that the navigation bar covers.
+  double _navBarSpace(BuildContext context) =>
+      CleroNavBar.height + CleroNavBar.bottomMargin(context) + 20.0;
+
+  Widget _fixedButton(BuildContext context) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          24.0,
+          20.0,
+          24.0,
+          // The keyboard hides the navigation bar.
+          MediaQuery.viewInsetsOf(context).bottom == 0.0
+              ? _navBarSpace(context)
+              : 20.0,
+        ),
+        child: Center(
+          heightFactor: 1.0,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 500.0),
+            child: button,
+          ),
+        ),
+      );
+
   Widget _scrollView(BuildContext context, BoxConstraints constraints) {
     final side = isTabletSize(context) ? 24.0 : 16.0;
-    final isSideBySide = _isSideBySide(context);
-    final below = button == null
-        ? null
-        : Padding(padding: const EdgeInsets.only(top: 32.0), child: button);
+    final isButtonFixed = _isButtonFixed(context);
     final padding = EdgeInsets.fromLTRB(
       side,
       4.0,
       side,
-      CleroNavBar.height + CleroNavBar.bottomMargin(context) + 20.0,
+      isButtonFixed ? 0.0 : _navBarSpace(context),
     );
     return SingleChildScrollView(
       padding: padding,
@@ -101,28 +119,27 @@ class CleroTabPage extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: _maxWidth(context),
-            minHeight: math.max(0.0, constraints.maxHeight - padding.vertical),
+            minHeight: isButtonFixed
+                ? 0.0
+                : math.max(0.0, constraints.maxHeight - padding.vertical),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               CleroColumns(
-                isSideBySide: isSideBySide,
+                isSideBySide: _isSideBySide(context),
                 gap: 20.0,
                 firstFlex: isSideWider ? 2 : 1,
                 secondFlex: isSideWider ? 3 : 1,
-                first: [
-                  ...sections,
-                  if (below != null && isSideBySide && !isButtonBelowSide)
-                    below,
-                ],
-                second: [
-                  ...sideSections,
-                  if (below != null && isSideBySide && isButtonBelowSide) below,
-                ],
+                first: sections,
+                second: sideSections,
               ),
-              if (below != null && !isSideBySide) below,
+              if (button != null && !isButtonFixed)
+                Padding(
+                  padding: const EdgeInsets.only(top: 32.0),
+                  child: button,
+                ),
             ],
           ),
         ),

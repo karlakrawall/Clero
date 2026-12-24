@@ -49,6 +49,21 @@ void main() {
     });
   }
 
+  testWidgets('tablet: the button is below both columns', (tester) async {
+    resize(tester, _tabletOnItsSide);
+    await tester.pumpWidget(const MaterialApp(
+      home: CleroTabPage(
+        tab: CleroTab.home,
+        sections: [SizedBox(height: 100.0, child: Text('first'))],
+        sideSections: [SizedBox(height: 300.0, child: Text('second'))],
+        button: Text('button', textAlign: TextAlign.center),
+      ),
+    ));
+    final top = tester.getTopLeft(find.text('button')).dy;
+    expect(top, greaterThan(tester.getBottomLeft(find.text('second')).dy));
+    expect(tester.getCenter(find.text('button')).dx, 590.0);
+  });
+
   testWidgets('large text on a tablet: one column', (tester) async {
     resize(tester, _tablet);
     tester.platformDispatcher.textScaleFactorTestValue = 1.6;

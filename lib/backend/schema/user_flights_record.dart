@@ -146,3 +146,14 @@ class UserFlightsRecordDocumentEquality implements Equality<UserFlightsRecord> {
   @override
   bool isValidKey(Object? o) => o is UserFlightsRecord;
 }
+
+extension UserFlightsByDateAdded on List<UserFlightsRecord> {
+  /// Oldest first. Sorted here and not in the query, because the query would
+  /// need a Firestore index and never answers in a project without it.
+  List<UserFlightsRecord> get byDateAdded => sortedByCompare(
+        (flight) => flight.addedAt,
+        (a, b) => a == null || b == null
+            ? (a == null ? 1 : 0) - (b == null ? 1 : 0)
+            : a.compareTo(b),
+      );
+}

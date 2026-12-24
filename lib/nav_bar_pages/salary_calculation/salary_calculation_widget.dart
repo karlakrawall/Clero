@@ -42,11 +42,6 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
     queryBuilder: (userFlightsRecord) =>
         userFlightsRecord.where('user_id', isEqualTo: currentUserUid),
   );
-  final _scheduleStream = queryUserFlightsRecord(
-    queryBuilder: (userFlightsRecord) => userFlightsRecord
-        .where('user_id', isEqualTo: currentUserUid)
-        .orderBy('added_at'),
-  );
 
   static const _airports = [
     'GRU', 'LAX', 'SFO', 'ORD', 'MIA', 'BOS', 'JFK', 'EWR', 'IAD', 'YYZ', //
@@ -128,7 +123,7 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
                         ),
                       ),
                     ),
-              child: _workingHours(),
+              child: _workingHours(flights),
             ),
           ],
           button: CleroButton(
@@ -176,7 +171,7 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
     );
   }
 
-  Widget _workingHours() {
+  Widget _workingHours(List<UserFlightsRecord> flights) {
     return CleroCard(
       rows: [
         Padding(
@@ -228,7 +223,7 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
                     ),
                 ]),
               ],
-              _schedule(),
+              if (flights.isNotEmpty) _schedule(flights.byDateAdded),
             ],
           ),
         ),
@@ -242,34 +237,22 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
         child: Row(children: buttons.divide(const SizedBox(width: 8.0))),
       );
 
-  Widget _schedule() => StreamBuilder<List<UserFlightsRecord>>(
-        stream: _scheduleStream,
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return _loading();
-          }
-          final entries = snapshot.data!;
-          if (entries.isEmpty) {
-            return const SizedBox.shrink();
-          }
-          return Container(
-            margin: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 0.0),
-            padding: const EdgeInsets.symmetric(horizontal: 14.0),
-            decoration: BoxDecoration(
-              color: CleroColors.background,
-              borderRadius: BorderRadius.circular(14.0),
-            ),
-            child: Column(
-              children: [
-                for (final (index, entry) in entries.indexed) ...[
-                  if (index > 0)
-                    Container(height: 1.0, color: CleroColors.panelLine),
-                  _ScheduleRow(entry: entry),
-                ],
-              ],
-            ),
-          );
-        },
+  Widget _schedule(List<UserFlightsRecord> entries) => Container(
+        margin: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 0.0),
+        padding: const EdgeInsets.symmetric(horizontal: 14.0),
+        decoration: BoxDecoration(
+          color: CleroColors.background,
+          borderRadius: BorderRadius.circular(14.0),
+        ),
+        child: Column(
+          children: [
+            for (final (index, entry) in entries.indexed) ...[
+              if (index > 0)
+                Container(height: 1.0, color: CleroColors.panelLine),
+              _ScheduleRow(entry: entry),
+            ],
+          ],
+        ),
       );
 
   Widget _loading() => const Center(

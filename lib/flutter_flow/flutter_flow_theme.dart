@@ -125,6 +125,8 @@ abstract class CleroColors {
   static const slate = Color(0xFF635B77);
   static const nightViolet = Color(0xFF3A2170);
   static const violet = Color(0xFF6B3FBF);
+  /// A highlighted button on [nightViolet].
+  static const highlightOnViolet = Color(0x2EFFFFFF);
   static const violetTint = Color(0xFFEEE8FA);
   static const noticeTint = Color(0xFFE6DDF7);
 

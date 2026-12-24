@@ -122,6 +122,30 @@ void main() {
     expect(double.parse(result['totalSalary']!), 1237.5);
   });
 
+  testWidgets('the entries are listed by date without a Firestore index',
+      (tester) async {
+    firestore.flights['oldest'] = _flight('GRU', '11:45', DateTime(2026, 10));
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+
+    await openSalaryPage(tester);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(top('GRU'), lessThan(top('JFK')));
+    expect(top('JFK'), lessThan(top('BKK')));
+
+    await tester.pumpWidget(const MaterialApp(
+      home: ResultEarningsWidget(
+        totalFlightHours: 34.25,
+        vacationPayment: 171.25,
+        totalSalary: 1883.75,
+        salaryPerBlockHours: 1712.5,
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(top('ZRH – GRU'), lessThan(top('ZRH – JFK')));
+    expect(top('ZRH – JFK'), lessThan(top('ZRH – BKK')));
+  });
+
   testWidgets('"Delete all" still clears the list', (tester) async {
     await openSalaryPage(tester);
     await tapText(tester, 'Delete all');
@@ -239,7 +263,8 @@ class _FakeCollection extends CollectionReferencePlatform {
   QueryPlatform where(List<List<dynamic>> conditions) => this;
 
   @override
-  QueryPlatform orderBy(Iterable<List<dynamic>> orders) => this;
+  QueryPlatform orderBy(Iterable<List<dynamic>> orders) =>
+      _QueryWithoutIndex(_store);
 
   @override
   Future<QuerySnapshotPlatform> get([
@@ -258,6 +283,20 @@ class _FakeCollection extends CollectionReferencePlatform {
             .listen((_) => listener.add(_store.snapshot()));
         listener.onCancel = changes.cancel;
       });
+}
+
+/// Firestore refuses to filter and sort at once in a project without an index.
+class _QueryWithoutIndex extends QueryPlatform {
+  _QueryWithoutIndex(_FakeFirestore store) : super(store, {});
+
+  @override
+  Stream<QuerySnapshotPlatform> snapshots({
+    bool includeMetadataChanges = false,
+    ListenSource listenSource = ListenSource.defaultSource,
+  }) =>
+      Stream.error(
+        FirebaseException(plugin: 'firestore', code: 'failed-precondition'),
+      );
 }
 
 class _FakeDocument extends DocumentReferencePlatform {

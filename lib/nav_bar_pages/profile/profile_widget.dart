@@ -1,11 +1,9 @@
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
 import '/backend/push_notifications/push_notifications.dart';
-import '/components/clero_amount_row.dart';
 import '/components/clero_button.dart';
 import '/components/clero_card.dart';
 import '/components/clero_navigation.dart';
-import '/components/clero_expiry_row.dart';
 import '/components/clero_icon_button.dart';
 import '/components/clero_nav_bar.dart';
 import '/components/clero_sheet.dart';
@@ -14,9 +12,6 @@ import '/components/clero_tab_page.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/home/modal_bottom_sheet_aircraft_type/modal_bottom_sheet_aircraft_type_widget.dart';
-import '/out_of_scope/modal_bottom_sheet_salary/modal_bottom_sheet_salary_widget.dart';
-import '/salary_calculator/modal_bottom_sheet_add_base_salary/modal_bottom_sheet_add_base_salary_widget.dart';
-import '/salary_calculator/modal_bottom_sheet_add_vacation_entitlement/modal_bottom_sheet_add_vacation_entitlement_widget.dart';
 import '/profile/notification_setting/notification_setting_widget.dart';
 import '/index.dart';
 import 'package:flutter/material.dart';
@@ -94,7 +89,6 @@ class _ProfileWidgetState extends State<ProfileWidget> {
         ),
       ],
       sideSections: [
-        AuthUserStreamWidget(builder: (context) => _salaryInformation()),
         CleroSection(
           title: 'Account',
           child: CleroCard(
@@ -166,60 +160,6 @@ class _ProfileWidgetState extends State<ProfileWidget> {
           ),
         ],
       );
-
-  Widget _salaryInformation() {
-    final baseSalary = valueOrDefault(currentUserDocument?.baseSalary, '');
-    final vacation =
-        valueOrDefault(currentUserDocument?.vacationeEntitlement, '');
-    return CleroSection(
-      title: 'Salary Information',
-      action: baseSalary != ''
-          ? null
-          : CleroIconButton(
-              icon: Icons.info_outline_rounded,
-              label: 'About salary information',
-              onPressed: () => _openSheet(
-                ModalBottomSheetSalaryWidget(
-                  requestTypeOutput: '',
-                  selectedDateOutput: '',
-                  daysRemainingOutput: '',
-                  submissionOpenOutput: false,
-                  submissionOpensInOutput: '',
-                  calculatedDeadlineOutput: '',
-                  showWarningTextRadioOutput: false,
-                  showWarningTextDateOutput: false,
-                ),
-              ),
-            ),
-      child: CleroCard(
-        rows: [
-          if (vacation != '')
-            CleroAmountRow(
-              title: 'Vacation Entitlement',
-              amount: vacation,
-              unit: '%',
-            ),
-          if (baseSalary != '')
-            CleroAmountRow(
-              title: 'Base Salary',
-              amount: baseSalary,
-              unit: 'CHF',
-            ),
-          if (vacation == '')
-            CleroAddRow(
-              title: 'Add your vacation entitlement',
-              onTap: () =>
-                  _openSheet(ModalBottomSheetAddVacationEntitlementWidget()),
-            ),
-          if (baseSalary == '')
-            CleroAddRow(
-              title: 'Add your base salary',
-              onTap: () => _openSheet(ModalBottomSheetAddBaseSalaryWidget()),
-            ),
-        ],
-      ),
-    );
-  }
 
   Widget _changePassword() => InkWell(
         onTap: () => context.openPage(ChangePasswordWidget.routeName),

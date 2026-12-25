@@ -1,12 +1,11 @@
-// The base salary and the vacation entitlement are needed to calculate the
-// earnings. Firebase is faked: no real data is used.
+// The two hourly rates are needed to calculate the earnings. Firebase is faked: no real data is used.
 
 import 'dart:async';
 
 import 'package:clero/auth/base_auth_user_provider.dart';
 import 'package:clero/auth/firebase_auth/auth_util.dart' as auth_util;
 import 'package:clero/index.dart';
-import 'package:clero/salary_calculator/salary_fields.dart';
+import 'package:clero/salary_calculator/hourly_rates_form.dart';
 import 'package:cloud_firestore_platform_interface/cloud_firestore_platform_interface.dart';
 import 'package:firebase_auth_platform_interface/firebase_auth_platform_interface.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -63,81 +62,92 @@ void main() {
     await tester.pumpAndSettle();
 
     // Both fields are open, and nothing can be calculated.
-    expect(find.byType(BaseSalaryField), findsOneWidget);
-    expect(find.byType(VacationEntitlementField), findsOneWidget);
-    expect(find.text('Save your base salary and vacation entitlement first.'),
+    expect(find.byType(TextFormField), findsNWidgets(2));
+    expect(find.text('Save your salary rate and vacation rate first.'),
         findsOneWidget);
     expect(isEnabled('Save'), isFalse);
     expect(isEnabled('Calculate Earnings'), isFalse);
     await tap(button('Calculate Earnings'));
     expect(resultsShown, 0);
 
+    // The fields show no example numbers, and the empty list says what to add.
+    for (final field in tester.widgetList<TextField>(find.byType(TextField))) {
+      expect(field.decoration?.hintText, isNull);
+    }
+    expect(find.textContaining('Nothing added yet.'), findsOneWidget);
+
     // 0 is not a salary.
     await tester.enterText(find.byType(TextFormField).first, '0');
     await tester.pump();
     expect(isEnabled('Save'), isFalse);
 
-    // One value can be saved before the other.
-    await tester.enterText(find.byType(TextFormField).first, '4500');
+    // One rate can be saved before the other.
+    await tester.enterText(find.byType(TextFormField).first, '45,67');
     await tester.pump();
     await tap(button('Save'));
-    expect(firestore.user, {'base_salary': '4500'});
-    expect(find.text('Save your vacation entitlement first.'), findsOneWidget);
+    expect(firestore.user, {'hourlyRateSalary': '45.67'});
+    expect(find.text('Save your vacation rate first.'), findsOneWidget);
     expect(isEnabled('Save'), isFalse);
     expect(isEnabled('Calculate Earnings'), isFalse);
     expect(find.bySemanticsLabel('Edit salary specifications'), findsNothing);
 
+    // A vacation rate above the salary rate is a mix-up.
+    await tester.enterText(find.byType(TextFormField).last, '54.3');
+    await tester.pump();
+    expect(find.textContaining('Did you swap them?'), findsOneWidget);
+    expect(isEnabled('Save'), isFalse);
+
     // With both saved, the fields make way for the preview.
-    await tester.enterText(find.byType(TextFormField).last, '8,33');
+    await tester.enterText(find.byType(TextFormField).last, '5.43');
     await tester.pump();
     await tap(button('Save'));
-    expect(firestore.user['base_salary'], '4500');
-    expect(firestore.user.values, contains('8.33'));
+    expect(firestore.user,
+        {'hourlyRateSalary': '45.67', 'hourlyRateVacation': '5.43'});
     expect(find.byType(TextFormField), findsNothing);
-    expect(find.text('4500'), findsOneWidget);
-    expect(find.text('8.33'), findsOneWidget);
+    expect(find.text('45.67'), findsOneWidget);
+    expect(find.text('5.43'), findsOneWidget);
     expect(find.textContaining('first.'), findsNothing);
     expect(isEnabled('Calculate Earnings'), isTrue);
 
-    // One button opens both fields with the saved values.
+    // One button opens both fields with the saved rates.
     await tap(find.bySemanticsLabel('Edit salary specifications'));
-    expect(find.widgetWithText(TextFormField, '4500'), findsOneWidget);
-    expect(find.widgetWithText(TextFormField, '8.33'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, '45.67'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, '5.43'), findsOneWidget);
     expect(isEnabled('Calculate Earnings'), isFalse);
     await tester.enterText(find.byType(TextFormField).first, '');
     await tester.pump();
     expect(isEnabled('Save'), isFalse);
 
-    // Closing them keeps the saved values.
+    // Closing them keeps the saved rates.
     await tap(find.bySemanticsLabel('Cancel editing'));
-    expect(find.text('4500'), findsOneWidget);
+    expect(find.text('45.67'), findsOneWidget);
     expect(isEnabled('Calculate Earnings'), isTrue);
 
-    // Both can be changed at once. The calculator changes the open field.
+    // Both can be changed at once.
     await tap(find.bySemanticsLabel('Edit salary specifications'));
-    await tester.enterText(find.byType(TextFormField).first, '4600');
-    await auth_util.currentUserReference!
-        .update({'vacatione_entitlement': '12.00'});
-    await tester.pumpAndSettle();
-    expect(find.widgetWithText(TextFormField, '4600'), findsOneWidget);
-    expect(find.widgetWithText(TextFormField, '12.00'), findsOneWidget);
-    await tester.enterText(find.byType(TextFormField).last, '10.64');
+    await tester.enterText(find.byType(TextFormField).first, '50');
+    await tester.enterText(find.byType(TextFormField).last, '6.1');
     await tester.pump();
     await tap(button('Save'));
     expect(find.byType(TextFormField), findsNothing);
-    expect(find.text('4600'), findsOneWidget);
-    expect(find.text('10.64'), findsOneWidget);
+    expect(find.text('50'), findsOneWidget);
+    expect(find.text('6.1'), findsOneWidget);
+
+    // The info icon shows where the rates are on the payslip.
+    await tap(find.bySemanticsLabel('About salary specifications'));
+    expect(find.text('Ferienanteil'), findsOneWidget);
+    await tap(find.bySemanticsLabel('Close'));
 
     await tap(button('Calculate Earnings'));
     expect(resultsShown, greaterThan(0));
   });
 
-  test('percentages can be typed with a point, a comma or neither', () {
+  test('rates can be typed with a point or a comma', () {
     String type(String keys) => keys.split('').fold(
           TextEditingValue.empty,
           (TextEditingValue value, key) {
             final text = value.text + key;
-            return const PercentageInputFormatter().formatEditUpdate(
+            return const HourlyRateInputFormatter().formatEditUpdate(
               value,
               TextEditingValue(
                 text: text,
@@ -147,13 +157,11 @@ void main() {
           },
         ).text;
 
-    expect(type('8.33'), '8.33');
-    expect(type('8,33'), '8.33');
-    expect(type('12.00'), '12.00');
-    expect(type('1200'), '12.00');
-    expect(type('0833'), '08.33');
-    expect(type('12.005'), '12.00');
-    expect(type('1x2'), '12');
+    expect(type('45.67'), '45.67');
+    expect(type('5,43'), '5.43');
+    expect(type('45.678'), '45.67');
+    expect(type('4500'), '450');
+    expect(type('4x5'), '45');
   });
 }
 

@@ -1,6 +1,5 @@
 import 'package:clero/components/clero_date_field.dart';
 import 'package:clero/home/modal_bottom_sheet_add_medical_date/modal_bottom_sheet_add_medical_date_widget.dart';
-import 'package:clero/profile/modal_bottom_sheet_get_vacation_entitlement/modal_bottom_sheet_get_vacation_entitlement_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -56,10 +55,5 @@ void main() {
 
   testWidgets('medical date', (tester) async {
     await checkFields(tester, const ModalBottomSheetAddMedicalDateWidget(), 1);
-  });
-
-  testWidgets('vacation calculator', (tester) async {
-    await checkFields(
-        tester, const ModalBottomSheetGetVacationEntitlementWidget(), 2);
   });
 }

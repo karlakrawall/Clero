@@ -139,8 +139,8 @@ class _ResultEarningsWidgetState extends State<ResultEarningsWidget> {
             for (final entry
                 in snapshot.data?.byDateAdded ?? <UserFlightsRecord>[])
               CleroDetailRow(
-                entry.flightId == 'RGC' || entry.flightId == 'Sick'
-                    ? entry.origin
+                entry.isDays
+                    ? entry.daysName
                     : '${entry.origin} – ${entry.destination}',
                 entry.duration,
               ),

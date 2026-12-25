@@ -160,6 +160,16 @@ class UsersRecord extends FirestoreRecord {
   String get vacationeEntitlement => _vacationeEntitlement ?? '';
   bool hasVacationeEntitlement() => _vacationeEntitlement != null;
 
+  // "hourlyRateSalary" field.
+  String? _hourlyRateSalary;
+  String get hourlyRateSalary => _hourlyRateSalary ?? '';
+  bool hasHourlyRateSalary() => _hourlyRateSalary != null;
+
+  // "hourlyRateVacation" field.
+  String? _hourlyRateVacation;
+  String get hourlyRateVacation => _hourlyRateVacation ?? '';
+  bool hasHourlyRateVacation() => _hourlyRateVacation != null;
+
   // "recencyDateRGC" field.
   String? _recencyDateRGC;
   String get recencyDateRGC => _recencyDateRGC ?? '';
@@ -251,6 +261,8 @@ class UsersRecord extends FirestoreRecord {
     _lastLandingMonthBoeing = snapshotData['lastLandingMonthBoeing'] as String?;
     _lastLandingYearBoeing = snapshotData['lastLandingYearBoeing'] as String?;
     _vacationeEntitlement = snapshotData['vacationeEntitlement'] as String?;
+    _hourlyRateSalary = snapshotData['hourlyRateSalary'] as String?;
+    _hourlyRateVacation = snapshotData['hourlyRateVacation'] as String?;
     _recencyDateRGC = snapshotData['recencyDateRGC'] as String?;
     _lastMonthRGC = snapshotData['lastMonthRGC'] as String?;
     _lastYearRGC = snapshotData['lastYearRGC'] as String?;
@@ -329,6 +341,8 @@ Map<String, dynamic> createUsersRecordData({
   String? lastLandingMonthBoeing,
   String? lastLandingYearBoeing,
   String? vacationeEntitlement,
+  String? hourlyRateSalary,
+  String? hourlyRateVacation,
   String? recencyDateRGC,
   String? lastMonthRGC,
   String? lastYearRGC,
@@ -373,6 +387,8 @@ Map<String, dynamic> createUsersRecordData({
       'lastLandingMonthBoeing': lastLandingMonthBoeing,
       'lastLandingYearBoeing': lastLandingYearBoeing,
       'vacationeEntitlement': vacationeEntitlement,
+      'hourlyRateSalary': hourlyRateSalary,
+      'hourlyRateVacation': hourlyRateVacation,
       'recencyDateRGC': recencyDateRGC,
       'lastMonthRGC': lastMonthRGC,
       'lastYearRGC': lastYearRGC,
@@ -425,6 +441,8 @@ class UsersRecordDocumentEquality implements Equality<UsersRecord> {
         e1?.lastLandingMonthBoeing == e2?.lastLandingMonthBoeing &&
         e1?.lastLandingYearBoeing == e2?.lastLandingYearBoeing &&
         e1?.vacationeEntitlement == e2?.vacationeEntitlement &&
+        e1?.hourlyRateSalary == e2?.hourlyRateSalary &&
+        e1?.hourlyRateVacation == e2?.hourlyRateVacation &&
         e1?.recencyDateRGC == e2?.recencyDateRGC &&
         e1?.lastMonthRGC == e2?.lastMonthRGC &&
         e1?.lastYearRGC == e2?.lastYearRGC &&
@@ -470,6 +488,8 @@ class UsersRecordDocumentEquality implements Equality<UsersRecord> {
         e?.lastLandingMonthBoeing,
         e?.lastLandingYearBoeing,
         e?.vacationeEntitlement,
+        e?.hourlyRateSalary,
+        e?.hourlyRateVacation,
         e?.recencyDateRGC,
         e?.lastMonthRGC,
         e?.lastYearRGC,

@@ -1,3 +1,4 @@
+import '/components/clero_loader.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:auto_size_text/auto_size_text.dart';
@@ -87,14 +88,9 @@ class _FFButtonWidgetState extends State<FFButtonWidget> {
                 ? _getTextWidth(text, widget.options.textStyle, maxLines)
                 : null,
             child: Center(
-              child: SizedBox(
-                width: 23,
-                height: 23,
-                child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    widget.options.textStyle?.color ?? Colors.white,
-                  ),
-                ),
+              child: CleroLoader(
+                size: 28.0,
+                color: widget.options.textStyle?.color ?? Colors.white,
               ),
             ),
           )

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- CleroColors.nightViolet, where the animated start screen begins -->
+    <color name="launch_background">#3A2170</color>
+</resources>

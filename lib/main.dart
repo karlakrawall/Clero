@@ -8,6 +8,7 @@ import 'auth/firebase_auth/auth_util.dart';
 
 import 'backend/firebase/firebase_config.dart';
 import 'backend/push_notifications/push_notifications.dart';
+import '/components/clero_start_screen.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import 'flutter_flow/flutter_flow_util.dart';
 
@@ -69,7 +70,7 @@ class _MyAppState extends State<MyApp> {
       });
     jwtTokenStream.listen((_) {});
     Future.delayed(
-      Duration(milliseconds: 1000),
+      CleroStartScreen.duration,
       () => _appStateNotifier.stopShowingSplashImage(),
     );
   }
@@ -101,6 +102,14 @@ class _MyAppState extends State<MyApp> {
       darkTheme: cleroThemeData(Brightness.dark),
       themeMode: _themeMode,
       routerConfig: _router,
+      builder: (context, child) => ListenableBuilder(
+        listenable: _appStateNotifier,
+        builder: (context, child) => CleroStartOverlay(
+          loading: _appStateNotifier.loading,
+          child: child!,
+        ),
+        child: child,
+      ),
     );
   }
 }

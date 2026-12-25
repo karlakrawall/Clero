@@ -296,21 +296,7 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
       WorkingHoursType.groundCourse => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Row(
-                children: [
-                  const _AddButton(text: 'RGC', onTap: addRGC),
-                  const SizedBox(width: 12.0),
-                  Expanded(
-                    child: Text(
-                      'Adds 3 days with 12:00 block hours.',
-                      style: CleroText.caption,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            _buttonRow(const [_AddButton(text: 'RGC', onTap: addRGC)]),
             const SizedBox(height: 16.0),
             WorkingDaysForm(
               key: const ValueKey(WorkingHoursType.groundCourse),

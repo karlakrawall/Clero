@@ -20,7 +20,9 @@ class CleroSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44.0),
+            // Room to tap the action.
+            constraints:
+                BoxConstraints(minHeight: action == null ? 36.0 : 44.0),
             child: Row(
               children: [
                 Expanded(

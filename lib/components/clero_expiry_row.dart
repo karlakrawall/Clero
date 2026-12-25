@@ -28,7 +28,7 @@ class CleroExpiryRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16.0, 15.0, 16.0, 17.0),
+        padding: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 15.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -61,7 +61,7 @@ class CleroExpiryRow extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 11.0),
+            const SizedBox(height: 9.0),
             LinearPercentIndicator(
               percent: functions.getProgressBarWidth(date),
               lineHeight: 7.0,

@@ -27,9 +27,9 @@ async function sendReminders({
     .map((part) => String(part).padStart(2, "0"))
     .join("-");
 
-  const deadlines = await db.collection("deadlines").get();
-  const names = dueDeadlines(
-    deadlines.docs.map((doc) => doc.data()),
+  const allDeadlines = await db.collection("deadlines").get();
+  const deadlines = dueDeadlines(
+    allDeadlines.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
     today,
   );
 
@@ -45,7 +45,7 @@ async function sendReminders({
       .map((phone, index) => ({
         phone,
         reminders: users[index].exists
-          ? remindersFor(users[index].data(), names, today)
+          ? remindersFor(users[index].data(), deadlines, today)
           : [],
       }))
       .filter(({ reminders }) => reminders.length > 0);

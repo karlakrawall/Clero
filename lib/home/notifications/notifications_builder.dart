@@ -9,13 +9,14 @@ import 'seen_notifications.dart';
 class NotificationsBuilder extends StatefulWidget {
   const NotificationsBuilder({super.key, required this.builder});
 
-  /// [seen] is null until it is loaded. [isComplete] is false while the shared
+  /// [deadlines] are all shared deadlines. [seen] is null until it is loaded. [isComplete] is false while the shared
   /// deadlines are still loading.
   final Widget Function(
     BuildContext context,
     List<CleroNotification> notifications, {
     required Set<String>? seen,
     required bool isComplete,
+    required List<DeadlinesRecord> deadlines,
   }) builder;
 
   @override
@@ -42,23 +43,13 @@ class _NotificationsBuilderState extends State<NotificationsBuilder> {
     super.dispose();
   }
 
-  /// Unlike the query on Home, this includes a deadline on its last day, and it
-  /// reports errors instead of never answering.
-  Stream<List<DeadlinesRecord>> _queryDeadlines() {
-    final now = DateTime.now();
-    return DeadlinesRecord.collection
-        .where(
-          'deadline',
-          isGreaterThanOrEqualTo: DateTime(now.year, now.month, now.day),
-        )
-        .orderBy('deadline')
-        .limit(10)
-        .snapshots()
-        .map(
-          (snapshot) =>
-              snapshot.docs.map(DeadlinesRecord.fromSnapshot).toList(),
-        );
-  }
+  /// Unlike the query on Home, this includes past deadlines, which the user can
+  /// still switch off, and it reports errors instead of never answering.
+  Stream<List<DeadlinesRecord>> _queryDeadlines() =>
+      DeadlinesRecord.collection.orderBy('deadline').snapshots().map(
+            (snapshot) =>
+                snapshot.docs.map(DeadlinesRecord.fromSnapshot).toList(),
+          );
 
   @override
   Widget build(BuildContext context) => StreamBuilder(
@@ -71,6 +62,7 @@ class _NotificationsBuilderState extends State<NotificationsBuilder> {
               notificationsFor(currentUserDocument, deadlines.data ?? []),
               seen: SeenNotifications.instance.keysOf(currentUserUid),
               isComplete: deadlines.hasData || deadlines.hasError,
+              deadlines: deadlines.data ?? [],
             ),
           ),
         ),

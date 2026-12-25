@@ -7,11 +7,15 @@ class CleroSwitchRow extends StatelessWidget {
   const CleroSwitchRow({
     super.key,
     required this.title,
+    this.caption,
     required this.value,
     required this.onChanged,
   });
 
   final String title;
+
+  /// A smaller line below the [title].
+  final String? caption;
   final bool value;
   final ValueChanged<bool>? onChanged;
 
@@ -23,9 +27,13 @@ class CleroSwitchRow extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Text(
-                  title,
-                  style: CleroText.bodySemiBold,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: CleroText.bodySemiBold),
+                    if (caption != null)
+                      Text(caption!, style: CleroText.smallCaption),
+                  ],
                 ),
               ),
               const SizedBox(width: 12.0),

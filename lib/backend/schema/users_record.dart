@@ -230,6 +230,12 @@ class UsersRecord extends FirestoreRecord {
   String get visaDeadline => _visaDeadline ?? '';
   bool hasVisaDeadline() => _visaDeadline != null;
 
+  // "notifyDeadlines" field: the shared deadlines that the user gets notified
+  // about, by id. The value is "monthly", or the date to be notified about once.
+  Map<String, dynamic>? _notifyDeadlines;
+  Map<String, dynamic> get notifyDeadlines => _notifyDeadlines ?? const {};
+  bool hasNotifyDeadlines() => _notifyDeadlines != null;
+
   void _initializeFields() {
     _email = snapshotData['email'] as String?;
     _displayName = snapshotData['display_name'] as String?;
@@ -276,6 +282,7 @@ class UsersRecord extends FirestoreRecord {
     _medicalDate = snapshotData['MedicalDate'] as String?;
     _passportDeadline = snapshotData['passportDeadline'] as String?;
     _visaDeadline = snapshotData['visaDeadline'] as String?;
+    _notifyDeadlines = snapshotData['notifyDeadlines'] as Map<String, dynamic>?;
   }
 
   static CollectionReference get collection =>
@@ -412,6 +419,7 @@ class UsersRecordDocumentEquality implements Equality<UsersRecord> {
 
   @override
   bool equals(UsersRecord? e1, UsersRecord? e2) {
+    const mapEquality = MapEquality();
     return e1?.email == e2?.email &&
         e1?.displayName == e2?.displayName &&
         e1?.uid == e2?.uid &&
@@ -454,7 +462,8 @@ class UsersRecordDocumentEquality implements Equality<UsersRecord> {
         e1?.rgcGracePeriod == e2?.rgcGracePeriod &&
         e1?.medicalDate == e2?.medicalDate &&
         e1?.passportDeadline == e2?.passportDeadline &&
-        e1?.visaDeadline == e2?.visaDeadline;
+        e1?.visaDeadline == e2?.visaDeadline &&
+        mapEquality.equals(e1?.notifyDeadlines, e2?.notifyDeadlines);
   }
 
   @override
@@ -501,7 +510,8 @@ class UsersRecordDocumentEquality implements Equality<UsersRecord> {
         e?.rgcGracePeriod,
         e?.medicalDate,
         e?.passportDeadline,
-        e?.visaDeadline
+        e?.visaDeadline,
+        const MapEquality().hash(e?.notifyDeadlines)
       ]);
 
   @override

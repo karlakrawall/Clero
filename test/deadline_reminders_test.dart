@@ -3,6 +3,7 @@ import 'package:clero/auth/firebase_auth/auth_util.dart' as auth_util;
 import 'package:clero/backend/backend.dart';
 import 'package:clero/backend/push_notifications/push_notifications.dart';
 import 'package:clero/components/clero_radio_row.dart';
+import 'package:clero/components/clero_sheet.dart';
 import 'package:clero/home/deadline_reminders/chosen_deadlines.dart';
 import 'package:clero/home/deadline_reminders/deadline_reminder.dart';
 import 'package:clero/home/deadline_reminders/deadline_sheet.dart';
@@ -85,39 +86,87 @@ void main() {
     expect(record.isTooLateToSend(now: DateTime(2027, 1, 6, 1)), isTrue);
   });
 
-  testWidgets('a deadline is chosen once or monthly, and undone',
-      (tester) async {
-    final push = _FakePush();
+  /// Opens the sheet above a page, as on Home.
+  Future<void> openSheet(
+    WidgetTester tester,
+    DeadlinesRecord record, {
+    PushNotifications? push,
+  }) async {
     await show(
       tester,
-      DeadlineSheet(deadline: deadline('Bidding', soon), push: push),
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () => showCleroSheet(
+            context,
+            DeadlineSheet(deadline: record, push: push),
+          ),
+          child: const Text('Open'),
+        ),
+      ),
     );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tap(WidgetTester tester, Finder finder) async {
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  final sheet = find.byType(DeadlineSheet);
+
+  testWidgets('a deadline is chosen once, monthly or not at all',
+      (tester) async {
+    final push = _FakePush();
+    final record = deadline('Bidding', soon);
+    await openSheet(tester, record, push: push);
     expect(find.text('Bidding'), findsOneWidget);
     expect(isOn(tester), isFalse);
     expect(find.text('Every month'), findsNothing);
-
-    await tester.tap(toggle());
-    await tester.pumpAndSettle();
-    expect(isOn(tester), isTrue);
-    expect(push.turnedOn, ['user-1']);
     bool isSelected(String title) => tester
         .widget<CleroRadioRow>(find.widgetWithText(CleroRadioRow, title))
         .isSelected;
+
+    // Nothing is saved before "Save".
+    await tap(tester, toggle());
     expect(isSelected('Once'), isTrue);
+    expect(FakeFirestore.updates, isEmpty);
+    expect(push.turnedOn, isEmpty);
+    await tap(tester, find.text('Save'));
+    expect(sheet, findsNothing);
+    expect(push.turnedOn, ['user-1']);
 
-    await tester.tap(find.text('Every month'));
-    await tester.pumpAndSettle();
+    choose({'Bidding': Timestamp.fromDate(soon)});
+    await openSheet(tester, record, push: push);
+    expect(isSelected('Once'), isTrue);
+    await tap(tester, find.text('Every month'));
     expect(isSelected('Once'), isFalse);
-    expect(isSelected('Every month'), isTrue);
+    await tap(tester, find.text('Save'));
 
-    await tester.tap(toggle());
-    await tester.pumpAndSettle();
-    expect(isOn(tester), isFalse);
+    choose({'Bidding': 'monthly'});
+    await openSheet(tester, record, push: push);
+    expect(isSelected('Every month'), isTrue);
+    await tap(tester, toggle());
+    await tap(tester, find.text('Save'));
     expect(FakeFirestore.updates, [
       {'notifyDeadlines.Bidding': Timestamp.fromDate(soon)},
       {'notifyDeadlines.Bidding': 'monthly'},
       {'notifyDeadlines.Bidding': FieldValue.delete()},
     ]);
+  });
+
+  testWidgets('"Cancel" asks before a change is lost', (tester) async {
+    await openSheet(tester, deadline('Bidding', soon));
+    await tap(tester, toggle());
+    await tap(tester, find.text('Cancel'));
+    await tap(tester, find.text('Discard'));
+    expect(sheet, findsNothing);
+    expect(FakeFirestore.updates, isEmpty);
+
+    // Without a change it closes right away.
+    await openSheet(tester, deadline('Bidding', soon));
+    await tap(tester, find.text('Cancel'));
+    expect(sheet, findsNothing);
   });
 
   testWidgets('it says so when the last day is too close', (tester) async {
@@ -141,19 +190,18 @@ void main() {
 
   testWidgets('it says so when the phone blocks notifications', (tester) async {
     final push = _FakePush()..isAllowed = false;
-    await show(
+    await openSheet(
       tester,
-      DeadlineSheet(
-        deadline: deadline('GP Submission', soon, monthly: false),
-        push: push,
-      ),
+      deadline('GP Submission', soon, monthly: false),
+      push: push,
     );
-    await tester.tap(toggle());
-    await tester.pumpAndSettle();
+    await tap(tester, toggle());
     // It has no fixed next date.
     expect(find.text('Every month'), findsNothing);
+    await tap(tester, find.text('Save'));
     // The choice still counts, for the list under the bell.
-    expect(isOn(tester), isTrue);
+    expect(FakeFirestore.updates, hasLength(1));
+    expect(sheet, findsNothing);
     expect(find.textContaining('are blocked'), findsOneWidget);
   });
 

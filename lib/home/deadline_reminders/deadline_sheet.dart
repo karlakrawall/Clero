@@ -3,6 +3,7 @@ import 'dart:async';
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
 import '/backend/push_notifications/push_notifications.dart';
+import '/components/clero_button.dart';
 import '/components/clero_card.dart';
 import '/components/clero_notice.dart';
 import '/components/clero_radio_row.dart';
@@ -51,54 +52,62 @@ class _DeadlineSheetState extends State<DeadlineSheet> {
     }
   }
 
-  void _change(ReminderMode? mode) {
-    final previous = _mode;
-    if (mode == previous) {
-      return;
-    }
+  void _change(BuildContext context, ReminderMode? mode) {
     setState(() {
       _mode = mode;
       _problem = null;
     });
-    unawaited(_save(mode, previous: previous));
-    if (mode != null) {
-      unawaited(_turnOnPush());
-    }
+    const SheetEntryChanged().dispatch(context);
   }
 
-  // Without a connection, this waits, but the app already has the choice.
-  Future<void> _save(ReminderMode? mode, {ReminderMode? previous}) async {
-    try {
-      await widget.deadline.setReminder(mode);
-    } catch (e) {
-      debugPrint('Saving the reminder failed: $e');
-      if (mounted) {
-        setState(() => _mode = previous);
+  /// Saves the choice and closes the sheet. If this phone can't show
+  /// notifications, the page below says so.
+  Future<void> _save() async {
+    final mode = _mode;
+    if (mode != widget.deadline.reminderOf(currentUserDocument)) {
+      try {
+        // Without a connection, this never ends, but the app has the choice.
+        await widget.deadline.setReminder(mode).timeout(
+              const Duration(seconds: 3),
+              onTimeout: () {},
+            );
+      } catch (e) {
+        debugPrint('Saving the reminder failed: $e');
         _show('This couldn’t be saved. Please try again.');
+        return;
       }
     }
-  }
-
-  /// Asks for permission, if the phone has not been asked yet.
-  Future<void> _turnOnPush() async {
-    final push = widget.push;
-    if (push == null) {
+    final problem = mode == null ? null : await _turnOnPush();
+    if (!mounted) {
       return;
     }
+    final messenger = ScaffoldMessenger.of(context);
+    Navigator.pop(context);
+    if (problem != null) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(problem)));
+    }
+  }
+
+  /// Asks for permission, if the phone has not been asked yet. Returns what to
+  /// tell the user if it does not work.
+  Future<String?> _turnOnPush() async {
+    final push = widget.push;
+    if (push == null) {
+      return null;
+    }
     try {
-      if (!await push.isOn(currentUserUid) &&
-          !await push.turnOn(currentUserUid)) {
-        _show(
-          'Notifications are blocked. Allow them for Clero in your phone’s '
-          'settings.',
-        );
+      if (await push.isOn(currentUserUid) ||
+          await push.turnOn(currentUserUid)) {
+        return null;
       }
+      return 'Your choice is saved, but notifications are blocked. Allow them '
+          'for Clero in your phone’s settings.';
     } catch (e) {
       debugPrint('Turning notifications on failed: $e');
-      _show(
-        'Notifications couldn’t be turned on for this phone. Try again in '
-        'Profile.',
-      );
+      return 'Your choice is saved, but notifications couldn’t be turned on. '
+          'Try again in Profile.';
     }
   }
 
@@ -117,29 +126,13 @@ class _DeadlineSheetState extends State<DeadlineSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final deadline = widget.deadline;
     final problem = _problem;
     return CleroSheet(
       icon: Icons.event_rounded,
-      title: deadline.title,
+      title: widget.deadline.title,
+      button: CleroButton(text: 'Save', onPressed: _save),
       children: [
-        CleroCard(
-          rows: [
-            CleroDetailRow('Last day', deadline.lastDay() ?? 'No new date yet'),
-            CleroSwitchRow(
-              title: 'Get notified',
-              value: _mode != null,
-              onChanged: (isOn) => _change(isOn ? ReminderMode.once : null),
-            ),
-            if (_mode != null && deadline.repeatsMonthly)
-              for (final mode in ReminderMode.values)
-                CleroRadioRow(
-                  title: mode.title,
-                  isSelected: _mode == mode,
-                  onTap: () => _change(mode),
-                ),
-          ],
-        ),
+        Builder(builder: _choices),
         Text(
           _explanation,
           textAlign: TextAlign.center,
@@ -150,4 +143,26 @@ class _DeadlineSheetState extends State<DeadlineSheet> {
       ],
     );
   }
+
+  Widget _choices(BuildContext context) => CleroCard(
+        rows: [
+          CleroDetailRow(
+            'Last day',
+            widget.deadline.lastDay() ?? 'No new date yet',
+          ),
+          CleroSwitchRow(
+            title: 'Get notified',
+            value: _mode != null,
+            onChanged: (isOn) =>
+                _change(context, isOn ? ReminderMode.once : null),
+          ),
+          if (_mode != null && widget.deadline.repeatsMonthly)
+            for (final mode in ReminderMode.values)
+              CleroRadioRow(
+                title: mode.title,
+                isSelected: _mode == mode,
+                onTap: () => _change(context, mode),
+              ),
+        ],
+      );
 }

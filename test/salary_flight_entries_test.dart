@@ -16,6 +16,7 @@ import 'package:clero/auth/base_auth_user_provider.dart';
 import 'package:clero/auth/firebase_auth/auth_util.dart' as auth_util;
 import 'package:clero/backend/backend.dart'
     show UsersRecord, createUsersRecordData;
+import 'package:clero/components/clero_loader.dart';
 import 'package:clero/index.dart';
 
 const _uid = 'user-1';
@@ -128,7 +129,7 @@ void main() {
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
 
     await openSalaryPage(tester);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(CleroLoader), findsNothing);
     expect(top('GRU'), lessThan(top('JFK')));
     expect(top('JFK'), lessThan(top('BKK')));
 
@@ -141,7 +142,7 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(CleroLoader), findsNothing);
     expect(top('ZRH – GRU'), lessThan(top('ZRH – JFK')));
     expect(top('ZRH – JFK'), lessThan(top('ZRH – BKK')));
   });

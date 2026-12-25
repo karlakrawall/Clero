@@ -1,3 +1,4 @@
+import '/components/clero_loader.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
@@ -135,14 +136,9 @@ class _FlutterFlowIconButtonState extends State<FlutterFlowIconButton> {
           ignoring: (widget.showLoadingIndicator && loading),
           child: IconButton(
             icon: (widget.showLoadingIndicator && loading)
-                ? Container(
-                    width: iconSize,
-                    height: iconSize,
-                    child: CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        iconColor ?? Colors.white,
-                      ),
-                    ),
+                ? CleroLoader(
+                    size: iconSize ?? 24.0,
+                    color: iconColor ?? Colors.white,
                   )
                 : effectiveIcon,
             onPressed: widget.onPressed == null

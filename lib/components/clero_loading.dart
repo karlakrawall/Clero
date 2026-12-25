@@ -1,7 +1,7 @@
-import '/flutter_flow/flutter_flow_theme.dart';
+import '/components/clero_loader.dart';
 import 'package:flutter/material.dart';
 
-/// A progress circle that only appears if loading takes a moment, so that it
+/// A [CleroLoader] that only appears if loading takes a moment, so that it
 /// doesn't flash when a page opens.
 class CleroLoading extends StatelessWidget {
   const CleroLoading({super.key});
@@ -15,11 +15,7 @@ class CleroLoading extends StatelessWidget {
             Opacity(opacity: opacity, child: child),
         child: const Padding(
           padding: EdgeInsets.all(16.0),
-          child: Center(
-            child: CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(CleroColors.violet),
-            ),
-          ),
+          child: Center(child: CleroLoader()),
         ),
       );
 }

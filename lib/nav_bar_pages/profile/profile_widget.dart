@@ -14,9 +14,8 @@ import '/components/clero_tab_page.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/home/modal_bottom_sheet_aircraft_type/modal_bottom_sheet_aircraft_type_widget.dart';
-import '/out_of_scope/modal_bottom_sheet_salary/modal_bottom_sheet_salary_widget.dart';
-import '/salary_calculator/modal_bottom_sheet_add_base_salary/modal_bottom_sheet_add_base_salary_widget.dart';
-import '/salary_calculator/modal_bottom_sheet_add_vacation_entitlement/modal_bottom_sheet_add_vacation_entitlement_widget.dart';
+import '/salary_calculator/hourly_rates_form.dart';
+import '/salary_calculator/payslip_info_sheet.dart';
 import '/profile/notification_setting/notification_setting_widget.dart';
 import '/index.dart';
 import 'package:flutter/material.dart';
@@ -168,53 +167,51 @@ class _ProfileWidgetState extends State<ProfileWidget> {
       );
 
   Widget _salaryInformation() {
-    final baseSalary = valueOrDefault(currentUserDocument?.baseSalary, '');
-    final vacation =
-        valueOrDefault(currentUserDocument?.vacationeEntitlement, '');
+    final salaryRate = currentUserDocument?.hourlyRateSalary ?? '';
+    final vacationRate = currentUserDocument?.hourlyRateVacation ?? '';
+    final isComplete = salaryRate != '' && vacationRate != '';
     return CleroSection(
       title: 'Salary Information',
-      action: baseSalary != ''
+      action: isComplete
           ? null
           : CleroIconButton(
               icon: Icons.info_outline_rounded,
               label: 'About salary information',
-              onPressed: () => _openSheet(
-                ModalBottomSheetSalaryWidget(
-                  requestTypeOutput: '',
-                  selectedDateOutput: '',
-                  daysRemainingOutput: '',
-                  submissionOpenOutput: false,
-                  submissionOpensInOutput: '',
-                  calculatedDeadlineOutput: '',
-                  showWarningTextRadioOutput: false,
-                  showWarningTextDateOutput: false,
-                ),
-              ),
+              onPressed: () => _openSheet(const PayslipInfoSheet()),
             ),
       child: CleroCard(
         rows: [
-          if (vacation != '')
+          if (salaryRate != '')
             CleroAmountRow(
-              title: 'Vacation Entitlement',
-              amount: vacation,
-              unit: '%',
-            ),
-          if (baseSalary != '')
-            CleroAmountRow(
-              title: 'Base Salary',
-              amount: baseSalary,
+              title: salaryRateName,
+              amount: salaryRate,
               unit: 'CHF',
             ),
-          if (vacation == '')
-            CleroAddRow(
-              title: 'Add your vacation entitlement',
-              onTap: () =>
-                  _openSheet(ModalBottomSheetAddVacationEntitlementWidget()),
+          if (vacationRate != '')
+            CleroAmountRow(
+              title: vacationRateName,
+              amount: vacationRate,
+              unit: 'CHF',
             ),
-          if (baseSalary == '')
+          if (!isComplete)
             CleroAddRow(
-              title: 'Add your base salary',
-              onTap: () => _openSheet(ModalBottomSheetAddBaseSalaryWidget()),
+              title: 'Add your hourly rates',
+              onTap: () => _openSheet(
+                Builder(
+                  builder: (context) => CleroSheet(
+                    icon: Icons.payments_outlined,
+                    title: 'What are your hourly rates?',
+                    hasCross: true,
+                    children: [
+                      HourlyRatesForm(
+                        salaryRate: salaryRate,
+                        vacationRate: vacationRate,
+                        onSaved: () => Navigator.pop(context),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
         ],
       ),

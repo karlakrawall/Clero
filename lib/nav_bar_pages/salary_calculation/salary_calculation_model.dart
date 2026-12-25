@@ -46,9 +46,7 @@ class SalaryCalculationModel extends FlutterFlowModel<SalaryCalculationWidget> {
 
   // Stores action output result for [Custom Action - sumFlightDurationsAsDouble] action in Button widget.
   double? totalFlightHours;
-  // Stores action output result for [Custom Action - calculateSalaryForBlockHours] action in Button widget.
   double? salaryForBlockHours;
-  // Stores action output result for [Custom Action - calculateVacationPayment] action in Button widget.
   double? vacationPayment;
   // Stores action output result for [Custom Action - calculateTotalSalary] action in Button widget.
   double? totalSalary;

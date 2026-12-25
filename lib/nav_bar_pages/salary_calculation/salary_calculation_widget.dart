@@ -13,9 +13,8 @@ import '/components/clero_sheet.dart';
 import '/components/clero_tab_page.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/out_of_scope/modal_bottom_sheet_salary/modal_bottom_sheet_salary_widget.dart';
-import '/salary_calculator/salary_details_form.dart';
-import '/salary_calculator/salary_fields.dart';
+import '/salary_calculator/hourly_rates_form.dart';
+import '/salary_calculator/payslip_info_sheet.dart';
 import '/salary_calculator/working_hours_form.dart';
 import '/custom_code/actions/index.dart' as actions;
 import '/index.dart';
@@ -92,18 +91,7 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
                   CleroIconButton(
                     icon: Icons.info_outline_rounded,
                     label: 'About salary specifications',
-                    onPressed: () => _openSheet(
-                      ModalBottomSheetSalaryWidget(
-                        requestTypeOutput: '',
-                        selectedDateOutput: '',
-                        daysRemainingOutput: '',
-                        submissionOpenOutput: false,
-                        submissionOpensInOutput: '',
-                        calculatedDeadlineOutput: '',
-                        showWarningTextRadioOutput: false,
-                        showWarningTextDateOutput: false,
-                      ),
-                    ),
+                    onPressed: () => _openSheet(const PayslipInfoSheet()),
                   ),
                 ],
               ),
@@ -147,12 +135,15 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
     );
   }
 
-  String get _baseSalary => currentUserDocument?.baseSalary ?? '';
+  /// The saved hourly rates, or empty if there is none that can be used.
+  String get _salaryRate => _usable(currentUserDocument?.hourlyRateSalary);
 
-  String get _vacation => currentUserDocument?.vacationeEntitlement ?? '';
+  String get _vacationRate => _usable(currentUserDocument?.hourlyRateVacation);
+
+  String _usable(String? rate) => isHourlyRateFilledIn(rate) ? rate! : '';
 
   bool get _isSalaryComplete =>
-      isSalaryValueFilledIn(_baseSalary) && isSalaryValueFilledIn(_vacation);
+      _salaryRate.isNotEmpty && _vacationRate.isNotEmpty;
 
   /// Opens both salary fields, or closes them without saving.
   Widget _editButton() {
@@ -174,29 +165,32 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
         rows: [
           if (_isSalaryComplete && !_model.isEditingSalary) ...[
             CleroAmountRow(
-              title: 'Base Salary',
-              amount: _baseSalary,
+              title: salaryRateName,
+              amount: _salaryRate,
               unit: 'CHF',
             ),
             CleroAmountRow(
-              title: 'Vacation Entitlement',
-              amount: _vacation,
-              unit: '%',
+              title: vacationRateName,
+              amount: _vacationRate,
+              unit: 'CHF',
             ),
           ] else
-            SalaryDetailsForm(
-              baseSalary:
-                  isSalaryValueFilledIn(_baseSalary) ? _baseSalary : null,
-              vacation: isSalaryValueFilledIn(_vacation) ? _vacation : null,
-              onSaved: () => safeSetState(() => _model.isEditingSalary = false),
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: HourlyRatesForm(
+                salaryRate: _salaryRate,
+                vacationRate: _vacationRate,
+                onSaved: () =>
+                    safeSetState(() => _model.isEditingSalary = false),
+              ),
             ),
         ],
       );
 
   Widget _calculateButton(List<UserFlightsRecord>? flights) {
     final missing = [
-      if (!isSalaryValueFilledIn(_baseSalary)) 'base salary',
-      if (!isSalaryValueFilledIn(_vacation)) 'vacation entitlement',
+      if (_salaryRate.isEmpty) 'salary rate',
+      if (_vacationRate.isEmpty) 'vacation rate',
     ];
     // The changes are not saved yet.
     if (missing.isEmpty && _model.isEditingSalary) {
@@ -376,15 +370,10 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
     _model.totalFlightHours = await actions.sumFlightDurationsAsDouble(
       flights.map((e) => e.duration).toList(),
     );
-    _model.salaryForBlockHours = await actions.calculateSalaryForBlockHours(
-      _model.totalFlightHours!,
-      _baseSalary,
-    );
-    _model.vacationPayment = await actions.calculateVacationPayment(
-      _model.totalFlightHours!,
-      _baseSalary,
-      _vacation,
-    );
+    _model.salaryForBlockHours =
+        _model.totalFlightHours! * double.parse(_salaryRate);
+    _model.vacationPayment =
+        _model.totalFlightHours! * double.parse(_vacationRate);
     _model.totalSalary = await actions.calculateTotalSalary(
       _model.salaryForBlockHours!,
       _model.vacationPayment!,

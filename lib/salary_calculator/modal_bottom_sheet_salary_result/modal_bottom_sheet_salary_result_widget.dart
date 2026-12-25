@@ -69,21 +69,22 @@ class _ModalBottomSheetSalaryResultWidgetState
                 TextSpan(
                     text:
                         'We calculate your salary based on the following factors:\n\n'),
-                TextSpan(text: 'Base Salary: ', style: CleroText.bodyBold),
-                TextSpan(text: 'Your fixed monthly salary.\n\n'),
                 TextSpan(text: 'Block Hours: ', style: CleroText.bodyBold),
                 TextSpan(text: 'The total number of hours you worked.\n\n'),
-                TextSpan(text: 'Hourly Rate: ', style: CleroText.bodyBold),
-                TextSpan(text: 'Your base salary divided by 90.\n\n'),
-                TextSpan(
-                    text: 'Salary for Block Hours:', style: CleroText.bodyBold),
+                TextSpan(text: 'Hourly Rates: ', style: CleroText.bodyBold),
                 TextSpan(
                     text:
-                        ' Your hourly rate multiplied by the block hours.\n\n'),
+                        'Your rates for salary and vacation from your payslip.\n\n'),
+                TextSpan(
+                    text: 'Salary for Block Hours: ',
+                    style: CleroText.bodyBold),
+                TextSpan(
+                    text:
+                        'Your salary rate multiplied by the block hours.\n\n'),
                 TextSpan(text: 'Vacation Pay: ', style: CleroText.bodyBold),
                 TextSpan(
                     text:
-                        'A percentage of your salary for block hours, based on your vacation entitlement.\n\n'),
+                        'Your vacation rate multiplied by the block hours.\n\n'),
                 TextSpan(
                     text:
                         '💰 Total Salary = Salary for Block Hours + Vacation Pay',

@@ -45,7 +45,8 @@ void main() {
       });
     auth_util.currentUser = _SignedInUser();
     auth_util.currentUserDocument = UsersRecord.getDocumentFromData(
-      createUsersRecordData(baseSalary: '4500', vacationeEntitlement: '10'),
+      createUsersRecordData(
+          hourlyRateSalary: '45.67', hourlyRateVacation: '5.43'),
       UsersRecord.collection.doc(_uid),
     );
   });
@@ -115,11 +116,12 @@ void main() {
     await tester.pumpAndSettle();
     await tapText(tester, 'Calculate Earnings');
 
-    // 22.5 hours at 4500 / 90 = 50 an hour, plus 10% vacation pay.
-    expect(double.parse(result['totalFlightHours']!), 22.5);
-    expect(double.parse(result['salaryPerBlockHours']!), 1125);
-    expect(double.parse(result['vacationPayment']!), 112.5);
-    expect(double.parse(result['totalSalary']!), 1237.5);
+    // 22.5 hours at 45.67 for the salary and 5.43 for the vacation.
+    double value(String name) => double.parse(result[name]!);
+    expect(value('totalFlightHours'), 22.5);
+    expect(value('salaryPerBlockHours'), closeTo(1027.575, 0.001));
+    expect(value('vacationPayment'), closeTo(122.175, 0.001));
+    expect(value('totalSalary'), closeTo(1149.75, 0.001));
   });
 
   testWidgets('the entries are listed by date without a Firestore index',

@@ -160,9 +160,12 @@ class _FakeUser extends UserPlatform {
   }
 }
 
-/// Every user already has a profile document. Writes only go to [updates].
+/// Every user already has a profile document. Writes only go to [updates], and
+/// every query gives the [queryResults] of its collection or the [queryError].
 class FakeFirestore extends FirebaseFirestorePlatform {
   static final updates = <Map<String, dynamic>>[];
+  static final queryResults = <String, List<Map<String, dynamic>>>{};
+  static Object? queryError;
 
   @override
   FirebaseFirestorePlatform delegateFor({
@@ -186,6 +189,43 @@ class _FakeCollection extends CollectionReferencePlatform {
   @override
   DocumentReferencePlatform doc([String? path]) =>
       _FakeDocument(firestore, '${this.path}/$path');
+
+  @override
+  Map<String, dynamic> get parameters => {'where': [], 'orderBy': []};
+
+  @override
+  QueryPlatform where(List<List<dynamic>> conditions) => this;
+
+  @override
+  QueryPlatform orderBy(Iterable<List<dynamic>> orders) => this;
+
+  @override
+  QueryPlatform limit(int limit) => this;
+
+  @override
+  Stream<QuerySnapshotPlatform> snapshots({
+    bool includeMetadataChanges = false,
+    ListenSource listenSource = ListenSource.defaultSource,
+  }) {
+    final error = FakeFirestore.queryError;
+    if (error != null) {
+      return Stream.error(error);
+    }
+    final results = FakeFirestore.queryResults[path] ?? [];
+    return Stream.value(QuerySnapshotPlatform(
+      [
+        for (final (index, data) in results.indexed)
+          DocumentSnapshotPlatform(
+            firestore,
+            '$path/$index',
+            data,
+            PigeonSnapshotMetadata(hasPendingWrites: false, isFromCache: false),
+          ),
+      ],
+      [],
+      SnapshotMetadataPlatform(false, false),
+    ));
+  }
 }
 
 class _FakeDocument extends DocumentReferencePlatform {

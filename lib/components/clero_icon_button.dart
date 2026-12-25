@@ -22,6 +22,8 @@ class CleroIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+        // Keeps the label apart from a title beside the button.
+        container: true,
         button: true,
         label: label,
         child: Material(

@@ -1,6 +1,7 @@
 // Export pages
 export '/deadline_calculator/result/result_widget.dart' show ResultWidget;
 export '/nav_bar_pages/dashboard/dashboard_widget.dart' show DashboardWidget;
+export '/home/notifications/notifications_widget.dart' show NotificationsWidget;
 export '/login_signup/login/login_widget.dart' show LoginWidget;
 export '/out_of_scope/calculate_base_salary/calculate_base_salary_widget.dart'
     show CalculateBaseSalaryWidget;

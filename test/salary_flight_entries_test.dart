@@ -194,7 +194,7 @@ void main() {
     final entry = firestore.flights.values.single;
     expect(entry['flight_id'], 'RGC');
     expect(entry['destination'], '3');
-    expect(entry['duration'], '12:00');
+    expect(entry['duration'], '09:00');
     // On the button and on the list.
     expect(find.text('RGC'), findsNWidgets(2));
   });

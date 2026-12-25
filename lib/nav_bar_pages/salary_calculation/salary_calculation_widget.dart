@@ -302,7 +302,6 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
               key: const ValueKey(WorkingHoursType.groundCourse),
               question: 'How many days was your course?',
               entryId: 'Course',
-              hoursPerDay: 3,
               onCancel: cancel,
             ),
           ],
@@ -311,7 +310,6 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
           key: const ValueKey(WorkingHoursType.sickDays),
           question: 'How many paid days were you sick?',
           entryId: 'Sick',
-          hoursPerDay: 3,
           onCancel: cancel,
         ),
     };

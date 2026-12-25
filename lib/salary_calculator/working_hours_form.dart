@@ -112,13 +112,12 @@ class _BlockHoursFormState extends State<BlockHoursForm> {
       );
 }
 
-/// The field that adds days to the schedule, which count as [hoursPerDay].
+/// The field that adds days to the schedule, which count as [_blockHoursPerDay].
 class WorkingDaysForm extends StatefulWidget {
   const WorkingDaysForm({
     super.key,
     required this.question,
     required this.entryId,
-    required this.hoursPerDay,
     required this.onCancel,
   });
 
@@ -126,7 +125,6 @@ class WorkingDaysForm extends StatefulWidget {
 
   /// How the entry is saved, such as "Sick".
   final String entryId;
-  final int hoursPerDay;
   final VoidCallback onCancel;
 
   @override
@@ -147,7 +145,7 @@ class _WorkingDaysFormState extends State<WorkingDaysForm> {
       flightId: widget.entryId,
       origin: widget.entryId,
       destination: '${_days.number}',
-      minutes: _days.number * widget.hoursPerDay * 60,
+      minutes: _days.number * _blockHoursPerDay * 60,
     );
     if (mounted) {
       setState(_days.controller.clear);
@@ -173,13 +171,15 @@ class _WorkingDaysFormState extends State<WorkingDaysForm> {
       );
 }
 
-/// Adds the usual RGC to the schedule: three days that count as 12 block hours,
-/// more than the days of another ground course.
+/// The block hours that a day of a ground course, an RGC or sickness counts as.
+const _blockHoursPerDay = 3;
+
+/// Adds the usual RGC of three days to the schedule.
 Future<void> addRGC() => _addEntry(
       flightId: 'RGC',
       origin: 'RGC',
       destination: '3',
-      minutes: 12 * 60,
+      minutes: 3 * _blockHoursPerDay * 60,
     );
 
 Future<void> _addEntry({

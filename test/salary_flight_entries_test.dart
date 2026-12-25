@@ -177,6 +177,9 @@ void main() {
       expect(entry['flight_id'], id);
       expect(entry['destination'], '2');
       expect(entry['duration'], duration);
+      expect(find.text('Added'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.text('Added'), findsNothing);
       // On the button and on the list.
       expect(find.text(type), findsNWidgets(2));
       expect(tester.widget<TextField>(find.byType(TextField)).controller!.text,
@@ -198,8 +201,64 @@ void main() {
     expect(entry['flight_id'], 'RGC');
     expect(entry['destination'], '3');
     expect(entry['duration'], '09:00');
+    // The button says so, and a second tap in this time adds nothing.
+    await tapText(tester, 'RGC added');
+    expect(firestore.flights, hasLength(1));
+
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('RGC added'), findsNothing);
     // On the button and on the list.
     expect(find.text('RGC'), findsNWidgets(2));
+    await tester.tap(find.text('RGC').first);
+    await tester.pumpAndSettle();
+    expect(firestore.flights, hasLength(2));
+  });
+
+  testWidgets('nothing is confirmed when adding fails', (tester) async {
+    await openSalaryPage(tester);
+    firestore.flights.clear();
+    firestore.failsToSave = true;
+    addTearDown(() => firestore.failsToSave = false);
+    await tapText(tester, 'Ground course');
+    await tapText(tester, 'RGC');
+    expect(find.text('RGC added'), findsNothing);
+    expect(find.textContaining("couldn't be added"), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '2');
+    await tester.pump();
+    await tapText(tester, 'Add');
+    expect(find.text('Added'), findsNothing);
+    // The number stays for the next try.
+    expect(find.text('2'), findsOneWidget);
+  });
+
+  testWidgets('an entry saved without a connection is confirmed',
+      (tester) async {
+    await openSalaryPage(tester);
+    firestore.flights.clear();
+    firestore.isOffline = true;
+    addTearDown(() => firestore.isOffline = false);
+    await tapText(tester, 'Ground course');
+    await tester.tap(find.text('RGC'));
+    await tester.pump();
+    // Another tap while it is being saved.
+    await tester.tap(find.text('RGC').first);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+    expect(find.text('RGC added'), findsOneWidget);
+    expect(firestore.flights, hasLength(1));
+  });
+
+  testWidgets('an airport adds both flights and confirms it', (tester) async {
+    await openSalaryPage(tester);
+    firestore.flights.clear();
+    await tapText(tester, 'LAX');
+    expect(firestore.flights.values.map((flight) => flight['destination']),
+        ['LAX', 'ZRH']);
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byIcon(Icons.check_rounded), findsNothing);
   });
 
   testWidgets('a flight with its block hours is added on the page',
@@ -306,6 +365,9 @@ final _metadata =
 class _FakeFirestore extends FirebaseFirestorePlatform {
   final flights = <String, Map<String, dynamic>>{};
   final changes = StreamController<void>.broadcast();
+  int newIds = 0;
+  bool failsToSave = false;
+  bool isOffline = false;
 
   QuerySnapshotPlatform snapshot() => QuerySnapshotPlatform(
         [
@@ -343,10 +405,13 @@ class _FakeCollection extends CollectionReferencePlatform {
 
   @override
   DocumentReferencePlatform doc([String? path]) =>
-      _FakeDocument(_store, '${this.path}/$path');
+      _FakeDocument(_store, '${this.path}/${path ?? 'new-${_store.newIds++}'}');
 
   @override
-  QueryPlatform where(List<List<dynamic>> conditions) => this;
+  QueryPlatform where(List<List<dynamic>> conditions) =>
+      path == 'flight_durations'
+          ? _FlightDurations(_store, '${conditions.last.last}')
+          : this;
 
   @override
   QueryPlatform orderBy(Iterable<List<dynamic>> orders) =>
@@ -371,6 +436,43 @@ class _FakeCollection extends CollectionReferencePlatform {
       });
 }
 
+/// The flights between Zurich and Los Angeles.
+class _FlightDurations extends QueryPlatform {
+  _FlightDurations(this._store, this._value) : super(_store, {});
+
+  final _FakeFirestore _store;
+  final String _value;
+
+  // A second condition, on the destination.
+  @override
+  QueryPlatform where(List<List<dynamic>> conditions) =>
+      _FlightDurations(_store, '${conditions.last.last}');
+
+  @override
+  Map<String, dynamic> get parameters => {'where': [], 'orderBy': []};
+
+  @override
+  Future<QuerySnapshotPlatform> get([
+    GetOptions options = const GetOptions(),
+  ]) async =>
+      QuerySnapshotPlatform(
+        [
+          DocumentSnapshotPlatform(
+            _store,
+            'flight_durations/$_value',
+            {
+              ..._flight('LAX', '11:10', DateTime(2026)),
+              if (_value == 'LX41') ...{'origin': 'LAX', 'destination': 'ZRH'},
+              'return_flight_id': 'LX41',
+            },
+            _metadata,
+          ),
+        ],
+        [],
+        SnapshotMetadataPlatform(false, false),
+      );
+}
+
 /// Firestore refuses to filter and sort at once in a project without an index.
 class _QueryWithoutIndex extends QueryPlatform {
   _QueryWithoutIndex(_FakeFirestore store) : super(store, {});
@@ -392,8 +494,14 @@ class _FakeDocument extends DocumentReferencePlatform {
 
   @override
   Future<void> set(Map<String, dynamic> data, [SetOptions? options]) async {
+    if (_store.failsToSave) {
+      throw FirebaseException(plugin: 'firestore', code: 'permission-denied');
+    }
     _store.flights[path.split('/').last] = data;
     _store.changes.add(null);
+    if (_store.isOffline) {
+      await Completer<void>().future;
+    }
   }
 
   @override

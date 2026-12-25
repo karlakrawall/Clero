@@ -10,6 +10,7 @@ class CleroButton extends StatelessWidget {
     required this.text,
     required this.onPressed,
     this.showSpinner = true,
+    this.icon,
   })  : color = CleroColors.violet,
         textColor = Colors.white,
         borderColor = Colors.transparent;
@@ -20,7 +21,8 @@ class CleroButton extends StatelessWidget {
     required this.text,
     required this.onPressed,
     this.showSpinner = true,
-  })  : color = Colors.white,
+  })  : icon = null,
+        color = Colors.white,
         textColor = CleroColors.violet,
         borderColor = Colors.transparent;
 
@@ -30,7 +32,8 @@ class CleroButton extends StatelessWidget {
     required this.text,
     required this.onPressed,
     this.showSpinner = true,
-  })  : color = CleroColors.noticeTint,
+  })  : icon = null,
+        color = CleroColors.noticeTint,
         textColor = CleroColors.violet,
         borderColor = Colors.transparent;
 
@@ -40,7 +43,8 @@ class CleroButton extends StatelessWidget {
     required this.text,
     required this.onPressed,
     this.showSpinner = true,
-  })  : color = Colors.transparent,
+  })  : icon = null,
+        color = Colors.transparent,
         textColor = Colors.white,
         borderColor = Colors.white;
 
@@ -50,13 +54,15 @@ class CleroButton extends StatelessWidget {
     required this.text,
     required this.onPressed,
     this.showSpinner = true,
-  })  : color = Colors.white,
+  })  : icon = null,
+        color = Colors.white,
         textColor = CleroColors.danger,
         borderColor = CleroColors.danger;
 
   final String text;
   final Future<void> Function()? onPressed;
   final bool showSpinner;
+  final IconData? icon;
   final Color color;
   final Color textColor;
   final Color borderColor;
@@ -66,6 +72,7 @@ class CleroButton extends StatelessWidget {
         text: text,
         onPressed: onPressed,
         showLoadingIndicator: showSpinner,
+        icon: icon == null ? null : Icon(icon, size: 24.0, color: textColor),
         options: FFButtonOptions(
           width: double.infinity,
           height: 54.0,

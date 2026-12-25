@@ -1,6 +1,8 @@
 // Date rules for the scheduled functions. No Firebase code, so it can be
 // tested without a project.
 
+const { isHoliday } = require("./holidays");
+
 // The functions run on servers set to UTC. Every calendar day here is a day in
 // Switzerland, otherwise a deadline saved as midnight in Zurich counts as the
 // day before.
@@ -57,32 +59,58 @@ function addMonth(local) {
 
 /**
  * Moves `date` forward month by month until it is today or later. Returns null
- * if it does not need to move. `adjustDay` can pick another day of the month.
+ * if it does not need to move.
  */
-function nextMonthlyDate(date, now, adjustDay = (local) => local) {
+function nextMonthlyDate(date, now) {
   const today = toSwissTime(now);
   let local = toSwissTime(date);
   if (!isBeforeDay(local, today)) return null;
   while (isBeforeDay(local, today)) {
-    local = adjustDay(addMonth(local));
+    local = addMonth(local);
   }
   return fromSwissTime(local);
 }
 
-/** The day rules of the events that have a fixed day in the month. */
-function adjustEventDay(name) {
-  return (local) => {
-    if (name === "Schedule publication") return { ...local, day: 15 };
-    if (name === "Payday") {
-      // The 10th, or the Friday before if that is a weekend.
-      const weekday = new Date(
-        Date.UTC(local.year, local.month - 1, 10),
-      ).getUTCDay();
-      const day = weekday === 6 ? 9 : weekday === 0 ? 8 : 10;
-      return { ...local, day };
-    }
-    return local;
-  };
+function isWorkingDay(local) {
+  const weekday = new Date(
+    Date.UTC(local.year, local.month - 1, local.day),
+  ).getUTCDay();
+  return weekday !== 0 && weekday !== 6 && !isHoliday(local);
 }
 
-module.exports = { adjustEventDay, nextMonthlyDate, toSwissTime };
+/** The 10th, or the last working day before it. */
+function payday(local) {
+  let day = 10;
+  while (!isWorkingDay({ ...local, day })) day--;
+  return day;
+}
+
+// The events that have a fixed day in the month, by name.
+const EVENT_DAYS = {
+  Payday: payday,
+  "Schedule publication": () => 16,
+};
+
+/**
+ * The next date of the event `name`, or null if `date` is already right. An
+ * event with a fixed day is also corrected when it is in the future. Any other
+ * event keeps its day and moves on by month.
+ */
+function nextEventDate(name, date, now) {
+  const dayOf = EVENT_DAYS[name?.trim()];
+  if (!dayOf) return nextMonthlyDate(date, now);
+
+  const today = toSwissTime(now);
+  const current = toSwissTime(date);
+  // Only the time of day is kept from the saved date.
+  let next = { ...current, year: today.year, month: today.month, day: 1 };
+  next.day = dayOf(next);
+  if (isBeforeDay(next, today)) {
+    next = addMonth({ ...next, day: 1 });
+    next.day = dayOf(next);
+  }
+  const isRight = !isBeforeDay(current, next) && !isBeforeDay(next, current);
+  return isRight ? null : fromSwissTime(next);
+}
+
+module.exports = { nextEventDate, nextMonthlyDate, toSwissTime };

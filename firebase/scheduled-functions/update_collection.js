@@ -1,8 +1,8 @@
-const { adjustEventDay, nextMonthlyDate } = require("./rollover");
+const { nextEventDate, nextMonthlyDate } = require("./rollover");
 
 /**
  * Moves every past date in `field` of the monthly documents in `collection` to
- * its next month. One faulty document does not stop the others, but the run
+ * its next month. Events follow the day rules of nextEventDate. One faulty document does not stop the others, but the run
  * still ends in an error so that it shows up in the log.
  */
 async function updateCollection({ db, collection, field, now, toTimestamp }) {
@@ -16,11 +16,11 @@ async function updateCollection({ db, collection, field, now, toTimestamp }) {
   for (const doc of snapshot.docs) {
     try {
       const data = doc.data();
-      const next = nextMonthlyDate(
-        data[field].toDate(),
-        now,
-        collection === "Events" ? adjustEventDay(data.name) : undefined,
-      );
+      const date = data[field].toDate();
+      const next =
+        collection === "Events"
+          ? nextEventDate(data.name, date, now)
+          : nextMonthlyDate(date, now);
       if (next) {
         await doc.ref.update({ [field]: toTimestamp(next) });
         updated++;

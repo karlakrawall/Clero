@@ -1,11 +1,9 @@
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
 import '/backend/push_notifications/push_notifications.dart';
-import '/components/clero_amount_row.dart';
 import '/components/clero_button.dart';
 import '/components/clero_card.dart';
 import '/components/clero_navigation.dart';
-import '/components/clero_expiry_row.dart';
 import '/components/clero_icon_button.dart';
 import '/components/clero_nav_bar.dart';
 import '/components/clero_sheet.dart';
@@ -14,8 +12,6 @@ import '/components/clero_tab_page.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/home/modal_bottom_sheet_aircraft_type/modal_bottom_sheet_aircraft_type_widget.dart';
-import '/salary_calculator/hourly_rates_form.dart';
-import '/salary_calculator/payslip_info_sheet.dart';
 import '/profile/notification_setting/notification_setting_widget.dart';
 import '/index.dart';
 import 'package:flutter/material.dart';
@@ -93,7 +89,6 @@ class _ProfileWidgetState extends State<ProfileWidget> {
         ),
       ],
       sideSections: [
-        AuthUserStreamWidget(builder: (context) => _salaryInformation()),
         CleroSection(
           title: 'Account',
           child: CleroCard(
@@ -165,58 +160,6 @@ class _ProfileWidgetState extends State<ProfileWidget> {
           ),
         ],
       );
-
-  Widget _salaryInformation() {
-    final salaryRate = currentUserDocument?.hourlyRateSalary ?? '';
-    final vacationRate = currentUserDocument?.hourlyRateVacation ?? '';
-    final isComplete = salaryRate != '' && vacationRate != '';
-    return CleroSection(
-      title: 'Salary Information',
-      action: isComplete
-          ? null
-          : CleroIconButton(
-              icon: Icons.info_outline_rounded,
-              label: 'About salary information',
-              onPressed: () => _openSheet(const PayslipInfoSheet()),
-            ),
-      child: CleroCard(
-        rows: [
-          if (salaryRate != '')
-            CleroAmountRow(
-              title: salaryRateName,
-              amount: salaryRate,
-              unit: 'CHF',
-            ),
-          if (vacationRate != '')
-            CleroAmountRow(
-              title: vacationRateName,
-              amount: vacationRate,
-              unit: 'CHF',
-            ),
-          if (!isComplete)
-            CleroAddRow(
-              title: 'Add your hourly rates',
-              onTap: () => _openSheet(
-                Builder(
-                  builder: (context) => CleroSheet(
-                    icon: Icons.payments_outlined,
-                    title: 'What are your hourly rates?',
-                    hasCross: true,
-                    children: [
-                      HourlyRatesForm(
-                        salaryRate: salaryRate,
-                        vacationRate: vacationRate,
-                        onSaved: () => Navigator.pop(context),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 
   Widget _changePassword() => InkWell(
         onTap: () => context.openPage(ChangePasswordWidget.routeName),

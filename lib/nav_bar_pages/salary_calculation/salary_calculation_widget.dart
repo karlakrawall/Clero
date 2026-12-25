@@ -230,55 +230,28 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _buttonRow([
-                _CategoryButton(
-                  text: 'Add flights',
-                  isSelected: _model.addFlights,
-                  onTap: () {
-                    _model.addFlights = !_model.addFlights;
-                    safeSetState(() {});
-                  },
-                ),
-                _CategoryButton(
-                  text: 'Add block hours',
-                  onTap: () =>
-                      _openSheet(ModalBottomSheetAddBlockHoursWidget()),
-                ),
-                _CategoryButton(
-                  text: 'Add RGC',
-                  onTap: () => UserFlightsRecord.collection
-                      .doc()
-                      .set(createUserFlightsRecordData(
-                        flightId: 'RGC',
-                        origin: 'RGC',
-                        destination: '3',
-                        duration: '12:00',
-                        returnFlightId: 'X',
-                        userId: currentUserUid,
-                        addedAt: getCurrentTimestamp,
-                      )),
-                ),
-                _CategoryButton(
-                  text: 'Add sick days',
-                  onTap: () => _openSheet(ModalBottomSheetAddSickDaysWidget()),
-                ),
-              ]),
-              if (_model.addFlights) ...[
-                const SizedBox(height: 12.0),
-                _buttonRow(
-                  [
-                    for (final airport in _airports)
-                      _AirportButton(
-                        airport: airport,
-                        onTap: () =>
-                            actions.addUserFlights(currentUserUid, airport),
-                      ),
-                  ],
-                  minWidth: 96.0,
-                ),
-              ],
+                for (final type in WorkingHoursType.values)
+                  _TypePill(
+                    text: type.label,
+                    isSelected: type == _model.workingHoursType,
+                    onTap: () =>
+                        safeSetState(() => _model.workingHoursType = type),
+                  ),
+              ], gap: 6.0),
+              const SizedBox(height: 12.0),
+              _addButtons(),
               if (flights == null)
                 const CleroLoading()
-              else if (flights.isNotEmpty)
+              else if (flights.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 0.0),
+                  child: Text(
+                    'Nothing added yet. ${_model.workingHoursType.emptyText}',
+                    textAlign: TextAlign.center,
+                    style: CleroText.caption,
+                  ),
+                )
+              else
                 _schedule(flights.byDateAdded),
             ],
           ),
@@ -287,15 +260,58 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
     );
   }
 
+  /// Adds entries of the selected type.
+  Widget _addButtons() {
+    Widget single(String text, VoidCallback onTap) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          child: _AddButton(text: text, onTap: onTap),
+        );
+    return switch (_model.workingHoursType) {
+      WorkingHoursType.flights => _buttonRow(
+          [
+            for (final airport in _airports)
+              _AddButton(
+                text: airport,
+                onTap: () => actions.addUserFlights(currentUserUid, airport),
+              ),
+          ],
+          minWidth: 96.0,
+        ),
+      WorkingHoursType.blockHours => single(
+          'Add block hours',
+          () => _openSheet(ModalBottomSheetAddBlockHoursWidget()),
+        ),
+      WorkingHoursType.rgc => single('Add 3 RGC days', _addRGC),
+      WorkingHoursType.sickDays => single(
+          'Add sick days',
+          () => _openSheet(ModalBottomSheetAddSickDaysWidget()),
+        ),
+    };
+  }
+
+  Future<void> _addRGC() =>
+      UserFlightsRecord.collection.doc().set(createUserFlightsRecordData(
+            flightId: 'RGC',
+            origin: 'RGC',
+            destination: '3',
+            duration: '12:00',
+            returnFlightId: 'X',
+            userId: currentUserUid,
+            addedAt: getCurrentTimestamp,
+          ));
+
   /// Scrolls sideways on a phone. A tablet has room for all [buttons], in
   /// columns of the same width if they have a [minWidth].
-  Widget _buttonRow(List<Widget> buttons, {double? minWidth}) {
-    const gap = 8.0;
+  Widget _buttonRow(
+    List<Widget> buttons, {
+    double? minWidth,
+    double gap = 8.0,
+  }) {
     if (!isTabletSize(context)) {
       return SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
-        child: Row(children: buttons.divide(const SizedBox(width: gap))),
+        child: Row(children: buttons.divide(SizedBox(width: gap))),
       );
     }
     return Padding(
@@ -388,12 +404,12 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
   }
 }
 
-/// A way to add working hours. While selected, it shows a minus.
-class _CategoryButton extends StatelessWidget {
-  const _CategoryButton({
+/// Selects a type of working hours.
+class _TypePill extends StatelessWidget {
+  const _TypePill({
     required this.text,
     required this.onTap,
-    this.isSelected = false,
+    required this.isSelected,
   });
 
   final String text;
@@ -401,44 +417,42 @@ class _CategoryButton extends StatelessWidget {
   final bool isSelected;
 
   @override
-  Widget build(BuildContext context) => Material(
-        color: isSelected ? CleroColors.violet : CleroColors.violetTint,
-        borderRadius: BorderRadius.circular(14.0),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 58.0),
-            padding: const EdgeInsets.symmetric(horizontal: 12.0),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  isSelected ? Icons.remove_rounded : Icons.add_rounded,
-                  size: 20.0,
-                  color: isSelected ? Colors.white : CleroColors.violet,
-                ),
-                const SizedBox(width: 6.0),
-                Text(
-                  text,
-                  // Small enough for the third button to show at the edge, so
-                  // that people see that the row scrolls.
-                  style: CleroText.bodyBold.copyWith(
-                    fontSize: 14.0,
-                    color: isSelected ? Colors.white : CleroColors.ink,
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: isSelected,
+        child: Material(
+          color: isSelected ? CleroColors.violet : CleroColors.violetTint,
+          shape: const StadiumBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 44.0),
+              padding: const EdgeInsets.symmetric(horizontal: 10.0),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    text,
+                    // Small enough for all pills to be seen without scrolling.
+                    style: CleroText.bodyBold.copyWith(
+                      fontSize: 14.0,
+                      color: isSelected ? Colors.white : CleroColors.ink,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       );
 }
 
-class _AirportButton extends StatelessWidget {
-  const _AirportButton({required this.airport, required this.onTap});
+/// Adds an entry to the schedule, such as a flight to an airport.
+class _AddButton extends StatelessWidget {
+  const _AddButton({required this.text, required this.onTap});
 
-  final String airport;
+  final String text;
   final VoidCallback onTap;
 
   @override
@@ -456,6 +470,7 @@ class _AirportButton extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(11.0, 0.0, 14.0, 0.0),
             child: Row(
               mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(
                   Icons.add_rounded,
@@ -464,7 +479,7 @@ class _AirportButton extends StatelessWidget {
                 ),
                 const SizedBox(width: 6.0),
                 Text(
-                  airport,
+                  text,
                   style: CleroText.bodySemiBold,
                 ),
               ],

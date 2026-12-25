@@ -26,7 +26,6 @@ class BaseSalaryField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CleroTextField(
         label: label,
-        hint: '4021',
         controller: controller,
         focusNode: focusNode,
         autofocus: autofocus,
@@ -55,7 +54,6 @@ class VacationEntitlementField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CleroTextField(
         label: 'Vacation Entitlement in %',
-        hint: '12.00',
         controller: controller,
         focusNode: focusNode,
         autofocus: autofocus,

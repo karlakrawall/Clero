@@ -125,7 +125,8 @@ void main() {
   testWidgets('the entries are listed by date without a Firestore index',
       (tester) async {
     firestore.flights['oldest'] = _flight('GRU', '11:45', DateTime(2026, 10));
-    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    // The last one, because the airport buttons are above the list.
+    double top(String text) => tester.getTopLeft(find.text(text).last).dy;
 
     await openSalaryPage(tester);
     expect(find.byType(CircularProgressIndicator), findsNothing);
@@ -146,12 +147,36 @@ void main() {
     expect(top('ZRH – JFK'), lessThan(top('ZRH – BKK')));
   });
 
+  testWidgets('Flights is selected first, and each type has its own button',
+      (tester) async {
+    await openSalaryPage(tester);
+    expect(find.text('LAX'), findsOneWidget);
+
+    for (final (type, button) in [
+      ('Block hours', 'Add block hours'),
+      ('Sick days', 'Add sick days'),
+      ('RGC', 'Add 3 RGC days'),
+    ]) {
+      await tapText(tester, type);
+      expect(find.text(button), findsOneWidget);
+      expect(find.text('LAX'), findsNothing);
+      // Every entry stays on the list, because all of them count.
+      expect(find.text('BKK'), findsOneWidget);
+    }
+    expect(firestore.flights, hasLength(2));
+
+    await tapText(tester, 'Add 3 RGC days');
+    expect(firestore.flights, hasLength(3));
+  });
+
   testWidgets('"Delete all" still clears the list', (tester) async {
     await openSalaryPage(tester);
+    expect(find.textContaining('Nothing added yet.'), findsNothing);
     await tapText(tester, 'Delete all');
 
     expect(firestore.flights, isEmpty);
     expect(find.text('Delete all'), findsNothing);
+    expect(find.textContaining('Nothing added yet.'), findsOneWidget);
   });
 }
 
@@ -303,6 +328,12 @@ class _FakeDocument extends DocumentReferencePlatform {
   _FakeDocument(this._store, String path) : super(_store, path);
 
   final _FakeFirestore _store;
+
+  @override
+  Future<void> set(Map<String, dynamic> data, [SetOptions? options]) async {
+    _store.flights[path.split('/').last] = data;
+    _store.changes.add(null);
+  }
 
   @override
   Future<void> delete() async {

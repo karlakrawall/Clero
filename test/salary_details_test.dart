@@ -72,6 +72,12 @@ void main() {
     await tap(button('Calculate Earnings'));
     expect(resultsShown, 0);
 
+    // The fields show no example numbers, and the empty list says what to add.
+    for (final field in tester.widgetList<TextField>(find.byType(TextField))) {
+      expect(field.decoration?.hintText, isNull);
+    }
+    expect(find.textContaining('Nothing added yet.'), findsOneWidget);
+
     // 0 is not a salary.
     await tester.enterText(find.byType(TextFormField).first, '0');
     await tester.pump();
@@ -117,7 +123,7 @@ void main() {
     await tap(find.bySemanticsLabel('Edit salary specifications'));
     await tester.enterText(find.byType(TextFormField).first, '4600');
     await auth_util.currentUserReference!
-        .update({'vacatione_entitlement': '12.00'});
+        .update({'vacationeEntitlement': '12.00'});
     await tester.pumpAndSettle();
     expect(find.widgetWithText(TextFormField, '4600'), findsOneWidget);
     expect(find.widgetWithText(TextFormField, '12.00'), findsOneWidget);

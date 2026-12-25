@@ -231,7 +231,7 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
             children: [
               _buttonRow([
                 for (final type in WorkingHoursType.values)
-                  _TypePill(
+                  _TypeButton(
                     text: type.label,
                     isSelected: type == _model.workingHoursType,
                     onTap: () =>
@@ -405,8 +405,8 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
 }
 
 /// Selects a type of working hours.
-class _TypePill extends StatelessWidget {
-  const _TypePill({
+class _TypeButton extends StatelessWidget {
+  const _TypeButton({
     required this.text,
     required this.onTap,
     required this.isSelected,
@@ -422,19 +422,19 @@ class _TypePill extends StatelessWidget {
         selected: isSelected,
         child: Material(
           color: isSelected ? CleroColors.violet : CleroColors.violetTint,
-          shape: const StadiumBorder(),
+          borderRadius: BorderRadius.circular(14.0),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
             child: Container(
-              constraints: const BoxConstraints(minHeight: 44.0),
+              constraints: const BoxConstraints(minHeight: 48.0),
               padding: const EdgeInsets.symmetric(horizontal: 10.0),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     text,
-                    // Small enough for all pills to be seen without scrolling.
+                    // Small enough for all types to be seen without scrolling.
                     style: CleroText.bodyBold.copyWith(
                       fontSize: 14.0,
                       color: isSelected ? Colors.white : CleroColors.ink,

@@ -17,13 +17,14 @@ class ChosenDeadlines extends StatefulWidget {
 }
 
 class _ChosenDeadlinesState extends State<ChosenDeadlines> {
-  /// Stay in view after they are switched off, in case it was a mistake.
-  final _shown = <String>{};
+  /// By the id of the deadline. They stay in view after they are switched off,
+  /// in case it was a mistake.
+  final _shown = <String, ReminderMode>{};
 
-  Future<void> _choose(DeadlinesRecord deadline, bool isChosen) async {
+  Future<void> _save(DeadlinesRecord deadline, ReminderMode? mode) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await deadline.choose(isChosen);
+      await deadline.setReminder(mode);
     } catch (e) {
       debugPrint('Saving the reminder failed: $e');
       messenger
@@ -37,12 +38,13 @@ class _ChosenDeadlinesState extends State<ChosenDeadlines> {
   @override
   Widget build(BuildContext context) {
     final user = currentUserDocument;
-    _shown.addAll([...?user?.notifyDeadlines]);
-    final deadlines = [
-      for (final deadline in widget.deadlines)
-        if (_shown.contains(deadline.reference.id)) deadline,
-    ];
-    if (deadlines.isEmpty) {
+    for (final deadline in widget.deadlines) {
+      final mode = deadline.reminderOf(user);
+      if (mode != null) {
+        _shown[deadline.reference.id] = mode;
+      }
+    }
+    if (!widget.deadlines.any((it) => _shown.containsKey(it.reference.id))) {
       return const SizedBox.shrink();
     }
     return Padding(
@@ -51,13 +53,17 @@ class _ChosenDeadlinesState extends State<ChosenDeadlines> {
         title: 'Your deadline reminders',
         child: CleroCard(
           rows: [
-            for (final deadline in deadlines)
-              CleroSwitchRow(
-                title: deadline.title,
-                caption: deadline.lastDay() ?? 'No new date yet',
-                value: deadline.isChosenBy(user),
-                onChanged: (isChosen) => _choose(deadline, isChosen),
-              ),
+            for (final deadline in widget.deadlines)
+              if (_shown[deadline.reference.id] case final mode?)
+                CleroSwitchRow(
+                  title: deadline.title,
+                  caption: [
+                    deadline.lastDay() ?? 'No new date yet',
+                    if (deadline.repeatsMonthly) mode.title,
+                  ].join(' · '),
+                  value: deadline.reminderOf(user) != null,
+                  onChanged: (isOn) => _save(deadline, isOn ? mode : null),
+                ),
           ],
         ),
       ),

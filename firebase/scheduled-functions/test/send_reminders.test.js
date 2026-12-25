@@ -92,7 +92,7 @@ test("reminds each phone once a day, and only if something is due", async () => 
 
 test("reminds of a deadline only the users who chose it", async () => {
   const { run, sent } = setUp({
-    users: { a: { notifyDeadlines: ["fp"] }, b: {} },
+    users: { a: { notifyDeadlines: { fp: "monthly" } }, b: {} },
     phones: { "a/1": {}, "b/2": {} },
     deadlines: {
       fp: {

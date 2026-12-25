@@ -5,6 +5,7 @@ import '/backend/backend.dart';
 import '/backend/push_notifications/push_notifications.dart';
 import '/components/clero_card.dart';
 import '/components/clero_notice.dart';
+import '/components/clero_radio_row.dart';
 import '/components/clero_sheet.dart';
 import '/components/clero_switch_row.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -25,13 +26,13 @@ class DeadlineSheet extends StatefulWidget {
 }
 
 class _DeadlineSheetState extends State<DeadlineSheet> {
-  late bool _isChosen = widget.deadline.isChosenBy(currentUserDocument);
+  late ReminderMode? _mode = widget.deadline.reminderOf(currentUserDocument);
   String? _problem;
 
   @override
   void initState() {
     super.initState();
-    if (_isChosen) {
+    if (_mode != null) {
       unawaited(_checkPush());
     }
   }
@@ -50,25 +51,29 @@ class _DeadlineSheetState extends State<DeadlineSheet> {
     }
   }
 
-  void _change(bool isChosen) {
+  void _change(ReminderMode? mode) {
+    final previous = _mode;
+    if (mode == previous) {
+      return;
+    }
     setState(() {
-      _isChosen = isChosen;
+      _mode = mode;
       _problem = null;
     });
-    unawaited(_save(isChosen));
-    if (isChosen) {
+    unawaited(_save(mode, previous: previous));
+    if (mode != null) {
       unawaited(_turnOnPush());
     }
   }
 
   // Without a connection, this waits, but the app already has the choice.
-  Future<void> _save(bool isChosen) async {
+  Future<void> _save(ReminderMode? mode, {ReminderMode? previous}) async {
     try {
-      await widget.deadline.choose(isChosen);
+      await widget.deadline.setReminder(mode);
     } catch (e) {
       debugPrint('Saving the reminder failed: $e');
       if (mounted) {
-        setState(() => _isChosen = !isChosen);
+        setState(() => _mode = previous);
         _show('This couldn’t be saved. Please try again.');
       }
     }
@@ -103,6 +108,13 @@ class _DeadlineSheetState extends State<DeadlineSheet> {
     }
   }
 
+  String get _explanation =>
+      _mode == ReminderMode.once && widget.deadline.isTooLateToSend()
+          ? 'The last day is too close for a message, but you see the deadline '
+              'under the bell on Home.'
+          : 'You are notified 3 days before the last day. You can switch it '
+              'off here or under the bell on Home.';
+
   @override
   Widget build(BuildContext context) {
     final deadline = widget.deadline;
@@ -116,15 +128,20 @@ class _DeadlineSheetState extends State<DeadlineSheet> {
             CleroDetailRow('Last day', deadline.lastDay() ?? 'No new date yet'),
             CleroSwitchRow(
               title: 'Get notified',
-              value: _isChosen,
-              onChanged: _change,
+              value: _mode != null,
+              onChanged: (isOn) => _change(isOn ? ReminderMode.once : null),
             ),
+            if (_mode != null && deadline.repeatsMonthly)
+              for (final mode in ReminderMode.values)
+                CleroRadioRow(
+                  title: mode.title,
+                  isSelected: _mode == mode,
+                  onTap: () => _change(mode),
+                ),
           ],
         ),
         Text(
-          'You are notified 3 days before the last day'
-          '${deadline.repeatsMonthly ? ', every month' : ''}. You can switch '
-          'it off here or under the bell on Home.',
+          _explanation,
           textAlign: TextAlign.center,
           style: CleroText.help,
         ),

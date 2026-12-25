@@ -2,6 +2,7 @@ import 'package:clero/auth/base_auth_user_provider.dart';
 import 'package:clero/auth/firebase_auth/auth_util.dart' as auth_util;
 import 'package:clero/backend/backend.dart';
 import 'package:clero/backend/push_notifications/push_notifications.dart';
+import 'package:clero/components/clero_radio_row.dart';
 import 'package:clero/home/deadline_reminders/chosen_deadlines.dart';
 import 'package:clero/home/deadline_reminders/deadline_reminder.dart';
 import 'package:clero/home/deadline_reminders/deadline_sheet.dart';
@@ -22,9 +23,12 @@ DeadlinesRecord deadline(String id, DateTime date, {bool monthly = true}) =>
 
 final soon = DateTime.now().add(const Duration(days: 10));
 
-void choose(List<String> ids) =>
-    auth_util.currentUserDocument = UsersRecord.getDocumentFromData(
-      {'notifyDeadlines': ids},
+void choose(Map<String, dynamic> choices) =>
+    auth_util.currentUserDocument = _user(choices);
+
+UsersRecord _user(Map<String, dynamic> choices) =>
+    UsersRecord.getDocumentFromData(
+      {'notifyDeadlines': choices},
       UsersRecord.collection.doc('user-1'),
     );
 
@@ -35,7 +39,7 @@ void main() {
     auth.signIn();
     auth_util.currentUser = _User();
     FakeFirestore.updates.clear();
-    choose([]);
+    choose({});
   });
   tearDown(() {
     auth.reset();
@@ -56,31 +60,83 @@ void main() {
     expect(record.lastDay(now: DateTime(2027, 1, 9)), isNull);
   });
 
-  testWidgets('a deadline is chosen and undone in its sheet', (tester) async {
+  test('"Once" ends when the deadline passes or moves to the next month', () {
+    final user =
+        _user({'Bidding': Timestamp.fromDate(DateTime(2027, 1, 8, 2))});
+    ReminderMode? mode(DateTime date, DateTime now) =>
+        deadline('Bidding', date).reminderOf(user, now: now);
+    expect(
+      mode(DateTime(2027, 1, 8, 2), DateTime(2027, 1, 8, 20)),
+      ReminderMode.once,
+    );
+    expect(mode(DateTime(2027, 1, 8, 2), DateTime(2027, 1, 9)), isNull);
+    // Corrected by two days.
+    expect(
+      mode(DateTime(2027, 1, 10, 2), DateTime(2027, 1, 9)),
+      ReminderMode.once,
+    );
+    expect(mode(DateTime(2027, 2, 8, 2), DateTime(2027, 1, 9)), isNull);
+  });
+
+  test('the message goes out 3 days before at 9:00', () {
+    final record = deadline('Bidding', DateTime(2027, 1, 8, 2));
+    expect(record.isTooLateToSend(now: DateTime(2027, 1, 5, 8)), isFalse);
+    expect(record.isTooLateToSend(now: DateTime(2027, 1, 5, 9)), isTrue);
+    expect(record.isTooLateToSend(now: DateTime(2027, 1, 6, 1)), isTrue);
+  });
+
+  testWidgets('a deadline is chosen once or monthly, and undone',
+      (tester) async {
     final push = _FakePush();
     await show(
       tester,
       DeadlineSheet(deadline: deadline('Bidding', soon), push: push),
     );
     expect(find.text('Bidding'), findsOneWidget);
-    expect(find.textContaining('every month'), findsOneWidget);
     expect(isOn(tester), isFalse);
+    expect(find.text('Every month'), findsNothing);
 
     await tester.tap(toggle());
     await tester.pumpAndSettle();
     expect(isOn(tester), isTrue);
     expect(push.turnedOn, ['user-1']);
+    bool isSelected(String title) => tester
+        .widget<CleroRadioRow>(find.widgetWithText(CleroRadioRow, title))
+        .isSelected;
+    expect(isSelected('Once'), isTrue);
+
+    await tester.tap(find.text('Every month'));
+    await tester.pumpAndSettle();
+    expect(isSelected('Once'), isFalse);
+    expect(isSelected('Every month'), isTrue);
+
     await tester.tap(toggle());
     await tester.pumpAndSettle();
     expect(isOn(tester), isFalse);
     expect(FakeFirestore.updates, [
-      {
-        'notifyDeadlines': FieldValue.arrayUnion(['Bidding'])
-      },
-      {
-        'notifyDeadlines': FieldValue.arrayRemove(['Bidding'])
-      },
+      {'notifyDeadlines.Bidding': Timestamp.fromDate(soon)},
+      {'notifyDeadlines.Bidding': 'monthly'},
+      {'notifyDeadlines.Bidding': FieldValue.delete()},
     ]);
+  });
+
+  testWidgets('it says so when the last day is too close', (tester) async {
+    await show(
+      tester,
+      DeadlineSheet(
+        deadline: deadline(
+          'Bidding',
+          DateTime.now().add(const Duration(days: 1)),
+        ),
+      ),
+    );
+    expect(find.textContaining('too close'), findsNothing);
+    await tester.tap(toggle());
+    await tester.pumpAndSettle();
+    expect(find.textContaining('too close'), findsOneWidget);
+    await tester.tap(find.text('Every month'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('too close'), findsNothing);
   });
 
   testWidgets('it says so when the phone blocks notifications', (tester) async {
@@ -92,16 +148,17 @@ void main() {
         push: push,
       ),
     );
-    expect(find.textContaining('every month'), findsNothing);
     await tester.tap(toggle());
     await tester.pumpAndSettle();
+    // It has no fixed next date.
+    expect(find.text('Every month'), findsNothing);
     // The choice still counts, for the list under the bell.
     expect(isOn(tester), isTrue);
     expect(find.textContaining('are blocked'), findsOneWidget);
   });
 
   testWidgets('the sheet warns when notifications are off', (tester) async {
-    choose(['Bidding']);
+    choose({'Bidding': 'monthly'});
     await show(
       tester,
       DeadlineSheet(deadline: deadline('Bidding', soon), push: _FakePush()),
@@ -113,29 +170,41 @@ void main() {
 
   testWidgets('only chosen deadlines are listed, also past ones',
       (tester) async {
-    choose(['Bidding', 'Old']);
+    choose({
+      'Bidding': Timestamp.fromDate(soon),
+      'Old': 'monthly',
+      'Done': Timestamp.fromDate(DateTime(2025)),
+    });
     final deadlines = [
       deadline('Old', DateTime(2025)),
+      deadline('Done', DateTime(2025)),
       deadline('Bidding', soon),
       deadline('Flight Request', soon),
     ];
     await show(tester, ChosenDeadlines(deadlines: deadlines));
     expect(find.text('Bidding'), findsOneWidget);
-    expect(find.text('No new date yet'), findsOneWidget);
+    expect(find.textContaining('· Once'), findsOneWidget);
+    expect(find.text('No new date yet · Every month'), findsOneWidget);
+    expect(find.text('Done'), findsNothing);
     expect(find.text('Flight Request'), findsNothing);
 
     // A row that is switched off stays, to switch it on again.
     await tester.tap(toggle().last);
     expect(FakeFirestore.updates, [
-      {
-        'notifyDeadlines': FieldValue.arrayRemove(['Bidding'])
-      },
+      {'notifyDeadlines.Bidding': FieldValue.delete()},
     ]);
-    choose(['Old']);
+    choose({'Old': 'monthly'});
     await show(tester, ChosenDeadlines(deadlines: [...deadlines]));
     await tester.pumpAndSettle();
     expect(find.text('Bidding'), findsOneWidget);
     expect(tester.widget<Switch>(toggle().last).value, isFalse);
+
+    // It comes back as it was.
+    FakeFirestore.updates.clear();
+    await tester.tap(toggle().last);
+    expect(FakeFirestore.updates, [
+      {'notifyDeadlines.Bidding': Timestamp.fromDate(soon)},
+    ]);
   });
 
   testWidgets('without a choice there is no list', (tester) async {

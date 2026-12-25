@@ -99,7 +99,8 @@ List<CleroNotification> notificationsFor(
         _renewal(today, document, document.validUntil(user)),
     ],
     for (final deadline in deadlines)
-      if (deadline.isChosenBy(user)) _deadline(today, deadline),
+      if (deadline.reminderOf(user, now: today) != null)
+        _deadline(today, deadline),
   ].nonNulls.toList()
     ..sort((a, b) => a.due.compareTo(b.due));
 }

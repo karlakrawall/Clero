@@ -8,9 +8,21 @@ const day = (text) => {
   const [year, month, d] = text.split("-").map(Number);
   return { year, month, day: d };
 };
-const FP = { id: "fp", name: "FP Submission" };
-const BIDDING = { id: "bid", name: "Bidding" };
-const FREE_DAY = { id: "free", name: "Long-term free day" };
+const FP = {
+  id: "fp",
+  name: "FP Submission",
+  date: new Date("2027-01-03T01:00:00Z"),
+};
+const BIDDING = {
+  id: "bid",
+  name: "Bidding",
+  date: new Date("2027-01-08T01:00:00Z"),
+};
+const FREE_DAY = {
+  id: "free",
+  name: "Long-term free day",
+  date: new Date("2027-01-08T01:00:00Z"),
+};
 const titles = (user, today, deadlines = []) =>
   remindersFor(user, deadlines, day(today)).map(({ title }) => title);
 
@@ -27,14 +39,20 @@ test("finds the deadlines that are 3 days away in Switzerland", () => {
     { id: "d", name: "No date" },
   ];
   assert.deepEqual(dueDeadlines(deadlines, day("2027-01-19")), [
-    { id: "b", name: "Bidding" },
-    { id: "a", name: "Short-term free day" },
+    { id: "b", name: "Bidding", date: new Date("2027-01-21T23:00:00Z") },
+    {
+      id: "a",
+      name: "Short-term free day",
+      date: new Date("2027-01-22T01:00:00Z"),
+    },
   ]);
   assert.deepEqual(dueDeadlines(deadlines, day("2027-01-20")), []);
 });
 
 test("names one deadline, or joins several into one reminder", () => {
-  const user = { notifyDeadlines: ["fp", "bid", "free"] };
+  const user = {
+    notifyDeadlines: { fp: "monthly", bid: "monthly", free: "monthly" },
+  };
   assert.deepEqual(remindersFor(user, [FP], day("2026-12-31")), [
     {
       title: "FP Submission in 3 days",
@@ -52,15 +70,26 @@ test("names one deadline, or joins several into one reminder", () => {
 test("reminds only of the deadlines the user chose", () => {
   const due = [BIDDING, FREE_DAY];
   assert.deepEqual(titles({}, "2027-01-05", due), []);
-  assert.deepEqual(titles({ notifyDeadlines: [] }, "2027-01-05", due), []);
-  assert.deepEqual(titles({ notifyDeadlines: ["free"] }, "2027-01-05", due), [
-    "Long-term free day in 3 days",
-  ]);
+  assert.deepEqual(titles({ notifyDeadlines: {} }, "2027-01-05", due), []);
+  assert.deepEqual(
+    titles({ notifyDeadlines: { free: "monthly" } }, "2027-01-05", due),
+    ["Long-term free day in 3 days"],
+  );
+});
+
+test("reminds once only before the date that was chosen", () => {
+  const chosen = (iso) => ({ notifyDeadlines: { bid: at(iso) } });
+  const due = (iso) => titles(chosen(iso), "2027-01-05", [BIDDING]);
+  assert.deepEqual(due("2027-01-08T01:00:00Z"), ["Bidding in 3 days"]);
+  // The date was corrected after the user chose it.
+  assert.deepEqual(due("2027-01-10T01:00:00Z"), ["Bidding in 3 days"]);
+  // The deadline has moved on to the next month.
+  assert.deepEqual(due("2026-12-08T01:00:00Z"), []);
 });
 
 test("reminds of the recency 3 days before its FP deadline", () => {
   const user = {
-    notifyDeadlines: ["fp"],
+    notifyDeadlines: { fp: "monthly" },
     AT_A320: true,
     recencyDateA320: "28.02.2027",
     AT_A220: true,

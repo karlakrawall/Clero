@@ -149,7 +149,12 @@ void main() {
     final notifications = notificationsFor(
       user({
         'medicalDeadline': '04.01.2027',
-        'notifyDeadlines': ['Past', 'Today', 'Soon', 'Later'],
+        'notifyDeadlines': {
+          'Past': 'monthly',
+          'Today': Timestamp.fromDate(DateTime(2027, 1, 2)),
+          'Soon': 'monthly',
+          'Later': 'monthly',
+        },
       }),
       [
         deadline('Past', DateTime(2027, 1, 1)),
@@ -198,7 +203,7 @@ void main() {
     testWidgets('the dot goes away once the list was opened', (tester) async {
       auth_util.currentUserDocument = user({
         'medicalDeadline': daysFromNow(20),
-        'notifyDeadlines': ['0'],
+        'notifyDeadlines': {'0': 'monthly'},
       });
       FakeFirestore.queryResults['deadlines'] = [
         {

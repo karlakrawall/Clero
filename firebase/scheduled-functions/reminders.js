@@ -5,6 +5,8 @@
 const { toSwissTime } = require("./rollover");
 
 const DEADLINE_DAYS = 3;
+// A deadline that has moved by more days than this is the next month's.
+const SAME_DEADLINE_DAYS = 15;
 const DOCUMENT_DAYS = [30, 3];
 
 // The field names are the ones the app writes, including the "Beoing" typo.
@@ -75,7 +77,7 @@ function fpDeadline({ year, month }) {
     : { year, month: month - 1, day: 3 };
 }
 
-/** The shared deadlines that are 3 days away, as { id, name }. */
+/** The shared deadlines that are 3 days away, as { id, name, date }. */
 function dueDeadlines(deadlines, today) {
   return deadlines
     .filter(
@@ -84,8 +86,22 @@ function dueDeadlines(deadlines, today) {
         deadline &&
         daysBetween(today, toSwissTime(deadline.toDate())) === DEADLINE_DAYS,
     )
-    .map(({ id, name }) => ({ id, name: name.trim() }))
+    .map(({ id, name, deadline }) => ({
+      id,
+      name: name.trim(),
+      date: deadline.toDate(),
+    }))
     .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * Whether the user wants to be notified: every month, or once, in which case
+ * the choice is the date that the deadline had. See deadline_reminder.dart.
+ */
+function isChosen(choice, date) {
+  if (choice === "monthly") return true;
+  if (!choice?.toDate) return false;
+  return Math.abs(date - choice.toDate()) < SAME_DEADLINE_DAYS * 86400000;
 }
 
 function deadlineReminder(names, today) {
@@ -160,7 +176,7 @@ function renewalReminder(validUntil, today, title, rule) {
  */
 function remindersFor(user, deadlines, today) {
   const names = deadlines
-    .filter(({ id }) => user.notifyDeadlines?.includes(id))
+    .filter(({ id, date }) => isChosen(user.notifyDeadlines?.[id], date))
     .map(({ name }) => name);
   const recency = recencyReminder(user, today);
   // The recency reminder already names the FP deadline.

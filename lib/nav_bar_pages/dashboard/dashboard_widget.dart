@@ -2,6 +2,7 @@ import '/components/clero_loading.dart';
 import '';
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
+import '/backend/push_notifications/push_notifications.dart';
 import '/components/clero_card.dart';
 import '/components/clero_columns.dart';
 import '/components/clero_expiry_row.dart';
@@ -20,6 +21,8 @@ import '/home/modal_bottom_sheet_medical/modal_bottom_sheet_medical_widget.dart'
 import '/home/modal_bottom_sheet_r_g_c/modal_bottom_sheet_r_g_c_widget.dart';
 import '/home/notifications/notification_bell.dart';
 import '/home/notifications/notifications_drawer.dart';
+import '/home/deadline_reminders/deadline_reminder.dart';
+import '/home/deadline_reminders/deadline_sheet.dart';
 import '/home/travel_documents/travel_document.dart';
 import '/home/travel_documents/travel_document_sheets.dart';
 import '/custom_code/actions/index.dart' as actions;
@@ -288,35 +291,84 @@ class _DashboardWidgetState extends State<DashboardWidget> {
           return CleroCard(
             rows: [
               for (final record in snapshot.data!)
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Row(
-                    children: [
-                      _networkIcon(record.iconImage),
-                      const SizedBox(width: 12.0),
-                      Expanded(child: Text(record.name, style: CleroText.body)),
-                      const SizedBox(width: 12.0),
-                      Text(
-                        dateTimeFormat("MMMEd", record.deadline!),
-                        style: CleroText.bodyBold,
-                      ),
-                      const SizedBox(width: 12.0),
-                      Container(
-                        width: 12.0,
-                        height: 12.0,
-                        decoration: BoxDecoration(
-                          color: functions.getDeadlineColor(
-                              dateTimeFormat("d/M/y", record.deadline!)),
-                          shape: BoxShape.circle,
+                InkWell(
+                  onTap: () => _openSheet(
+                    DeadlineSheet(deadline: record, push: pushNotifications),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Row(
+                      children: [
+                        _networkIcon(record.iconImage),
+                        const SizedBox(width: 12.0),
+                        // The date moves below the name when large text
+                        // leaves no room.
+                        Expanded(
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 12.0,
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(record.title, style: CleroText.body),
+                                  AuthUserStreamWidget(
+                                    builder: (context) => _reminderState(
+                                      record.isChosenBy(currentUserDocument),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Text(
+                                dateTimeFormat("MMMEd", record.deadline!),
+                                style: CleroText.bodyBold,
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 12.0),
+                        Container(
+                          width: 12.0,
+                          height: 12.0,
+                          decoration: BoxDecoration(
+                            color: functions.getDeadlineColor(
+                                dateTimeFormat("d/M/y", record.deadline!)),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
             ],
           );
         },
       );
+
+  /// Shows whether the user gets notified about a deadline.
+  Widget _reminderState(bool isChosen) {
+    final color = isChosen ? CleroColors.violet : CleroColors.slate;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          isChosen
+              ? Icons.notifications_active_rounded
+              : Icons.notifications_none_rounded,
+          size: 16.0,
+          color: color,
+        ),
+        const SizedBox(width: 4.0),
+        Flexible(
+          child: Text(
+            isChosen ? 'Reminder on' : 'Get notified',
+            style: CleroText.smallCaption.copyWith(color: color),
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _events() => StreamBuilder<List<EventsRecord>>(
         stream: _eventsStream,

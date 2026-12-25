@@ -144,13 +144,17 @@ void main() {
     expect(key(DateTime(2027, 4, 1)), isNot(days));
   });
 
-  test('shared deadlines are listed for their last 3 days, sorted by day', () {
+  test('chosen deadlines are listed for their last 3 days, sorted by day', () {
     final now = DateTime(2027, 1, 2, 12);
     final notifications = notificationsFor(
-      user(createUsersRecordData(medicalDeadline: '04.01.2027')),
+      user({
+        'medicalDeadline': '04.01.2027',
+        'notifyDeadlines': ['Past', 'Today', 'Soon', 'Later'],
+      }),
       [
         deadline('Past', DateTime(2027, 1, 1)),
         deadline('Today', DateTime(2027, 1, 2)),
+        deadline('Not chosen', DateTime(2027, 1, 3)),
         deadline('Soon', DateTime(2027, 1, 5)),
         deadline('Later', DateTime(2027, 1, 6)),
       ],
@@ -192,8 +196,10 @@ void main() {
     final dot = find.byType(NotificationDot);
 
     testWidgets('the dot goes away once the list was opened', (tester) async {
-      auth_util.currentUserDocument =
-          user(createUsersRecordData(medicalDeadline: daysFromNow(20)));
+      auth_util.currentUserDocument = user({
+        'medicalDeadline': daysFromNow(20),
+        'notifyDeadlines': ['0'],
+      });
       FakeFirestore.queryResults['deadlines'] = [
         {
           'name': 'FP Submission',
@@ -208,7 +214,8 @@ void main() {
 
       await tester.tap(find.byType(NotificationBell));
       await tester.pumpAndSettle();
-      expect(find.text('FP Submission'), findsOneWidget);
+      // As a notification, and with the switch to undo it.
+      expect(find.text('FP Submission'), findsNWidgets(2));
       expect(find.text('Tomorrow'), findsOneWidget);
       expect(find.text('Renew your medical'), findsOneWidget);
       expect(dot, findsNWidgets(2));

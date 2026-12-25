@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:collection/collection.dart';
 
 import '/backend/schema/util/firestore_util.dart';
+import '/backend/schema/util/schema_util.dart';
 
 import 'index.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -230,6 +231,12 @@ class UsersRecord extends FirestoreRecord {
   String get visaDeadline => _visaDeadline ?? '';
   bool hasVisaDeadline() => _visaDeadline != null;
 
+  // "notifyDeadlines" field: the ids of the shared deadlines that the user
+  // gets notified about.
+  List<String>? _notifyDeadlines;
+  List<String> get notifyDeadlines => _notifyDeadlines ?? const [];
+  bool hasNotifyDeadlines() => _notifyDeadlines != null;
+
   void _initializeFields() {
     _email = snapshotData['email'] as String?;
     _displayName = snapshotData['display_name'] as String?;
@@ -276,6 +283,7 @@ class UsersRecord extends FirestoreRecord {
     _medicalDate = snapshotData['MedicalDate'] as String?;
     _passportDeadline = snapshotData['passportDeadline'] as String?;
     _visaDeadline = snapshotData['visaDeadline'] as String?;
+    _notifyDeadlines = getDataList(snapshotData['notifyDeadlines']);
   }
 
   static CollectionReference get collection =>
@@ -412,6 +420,7 @@ class UsersRecordDocumentEquality implements Equality<UsersRecord> {
 
   @override
   bool equals(UsersRecord? e1, UsersRecord? e2) {
+    const listEquality = ListEquality();
     return e1?.email == e2?.email &&
         e1?.displayName == e2?.displayName &&
         e1?.uid == e2?.uid &&
@@ -454,7 +463,8 @@ class UsersRecordDocumentEquality implements Equality<UsersRecord> {
         e1?.rgcGracePeriod == e2?.rgcGracePeriod &&
         e1?.medicalDate == e2?.medicalDate &&
         e1?.passportDeadline == e2?.passportDeadline &&
-        e1?.visaDeadline == e2?.visaDeadline;
+        e1?.visaDeadline == e2?.visaDeadline &&
+        listEquality.equals(e1?.notifyDeadlines, e2?.notifyDeadlines);
   }
 
   @override
@@ -501,7 +511,8 @@ class UsersRecordDocumentEquality implements Equality<UsersRecord> {
         e?.rgcGracePeriod,
         e?.medicalDate,
         e?.passportDeadline,
-        e?.visaDeadline
+        e?.visaDeadline,
+        e?.notifyDeadlines
       ]);
 
   @override

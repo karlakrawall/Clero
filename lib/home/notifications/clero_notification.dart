@@ -2,6 +2,7 @@ import '/backend/backend.dart';
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/flutter_flow/flutter_flow_util.dart';
 import '/home/aircraft_type.dart';
+import '/home/deadline_reminders/deadline_reminder.dart';
 import '/home/modal_bottom_sheet_add_medical_date/modal_bottom_sheet_add_medical_date_widget.dart';
 import '/home/modal_bottom_sheet_add_r_g_c/modal_bottom_sheet_add_r_g_c_widget.dart';
 import '/home/modal_bottom_sheet_medical/modal_bottom_sheet_medical_widget.dart';
@@ -61,7 +62,8 @@ const _documentReminderDays = [30, 3];
 
 final _format = DateFormat('dd.MM.yyyy');
 
-/// Everything that is red on Home or has expired, the most urgent first.
+/// Everything that is red on Home or has expired, the most urgent first. Of the
+/// shared [deadlines], only those the user chose.
 List<CleroNotification> notificationsFor(
   UsersRecord? user,
   List<DeadlinesRecord> deadlines, {
@@ -96,7 +98,8 @@ List<CleroNotification> notificationsFor(
       for (final document in TravelDocument.values)
         _renewal(today, document, document.validUntil(user)),
     ],
-    for (final deadline in deadlines) _deadline(today, deadline),
+    for (final deadline in deadlines)
+      if (deadline.isChosenBy(user)) _deadline(today, deadline),
   ].nonNulls.toList()
     ..sort((a, b) => a.due.compareTo(b.due));
 }
@@ -228,7 +231,7 @@ CleroNotification? _deadline(DateTime today, DeadlinesRecord record) {
   return CleroNotification(
     key: '${record.reference.id} ${_format.format(deadline)}',
     icon: Icons.event_rounded,
-    title: record.name.trim(),
+    title: record.title,
     text: 'The last day is ${DateFormat('EEEE, d MMMM').format(deadline)}.',
     due: DateTime(deadline.year, deadline.month, deadline.day),
     daysLeft: daysLeft,

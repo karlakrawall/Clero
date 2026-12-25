@@ -75,7 +75,7 @@ function fpDeadline({ year, month }) {
     : { year, month: month - 1, day: 3 };
 }
 
-/** The names of the shared deadlines that are 3 days away. */
+/** The shared deadlines that are 3 days away, as { id, name }. */
 function dueDeadlines(deadlines, today) {
   return deadlines
     .filter(
@@ -84,8 +84,8 @@ function dueDeadlines(deadlines, today) {
         deadline &&
         daysBetween(today, toSwissTime(deadline.toDate())) === DEADLINE_DAYS,
     )
-    .map(({ name }) => name.trim())
-    .sort();
+    .map(({ id, name }) => ({ id, name: name.trim() }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 function deadlineReminder(names, today) {
@@ -154,8 +154,14 @@ function renewalReminder(validUntil, today, title, rule) {
   ];
 }
 
-/** All reminders for one user today. `names` comes from dueDeadlines. */
-function remindersFor(user, names, today) {
+/**
+ * All reminders for one user today. `deadlines` comes from dueDeadlines; only
+ * those the user chose in the app are used.
+ */
+function remindersFor(user, deadlines, today) {
+  const names = deadlines
+    .filter(({ id }) => user.notifyDeadlines?.includes(id))
+    .map(({ name }) => name);
   const recency = recencyReminder(user, today);
   // The recency reminder already names the FP deadline.
   const others =

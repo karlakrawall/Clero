@@ -23,7 +23,7 @@ class NotificationBell extends StatelessWidget {
   @override
   Widget build(BuildContext context) => NotificationsBuilder(
         builder: (context, notifications,
-            {required seen, required isComplete}) {
+            {required seen, required isComplete, required deadlines}) {
           final hasNew = seen != null &&
               notifications.any((item) => !seen.contains(item.key));
           return Stack(

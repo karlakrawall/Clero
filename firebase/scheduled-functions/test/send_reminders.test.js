@@ -7,7 +7,12 @@ const MEDICAL_DUE = { medicalDeadline: "03.01.2027" };
 const NOW = new Date("2026-12-31T08:00:00Z");
 
 /** `phones` maps "user/token" to the token document. */
-function setUp({ users, phones, answer = () => ({ success: true }) }) {
+function setUp({
+  users,
+  phones,
+  deadlines = {},
+  answer = () => ({ success: true }),
+}) {
   const tokens = Object.entries(phones).map(([path, data]) => {
     const [uid, id] = path.split("/");
     const doc = {
@@ -22,7 +27,14 @@ function setUp({ users, phones, answer = () => ({ success: true }) }) {
     return doc;
   });
   const db = {
-    collection: () => ({ get: async () => ({ docs: [] }) }),
+    collection: () => ({
+      get: async () => ({
+        docs: Object.entries(deadlines).map(([id, data]) => ({
+          id,
+          data: () => data,
+        })),
+      }),
+    }),
     collectionGroup: () => ({ get: async () => ({ docs: tokens }) }),
     getAll: async (...uids) =>
       uids.map((uid) => ({ exists: uid in users, data: () => users[uid] })),
@@ -47,7 +59,14 @@ function setUp({ users, phones, answer = () => ({ success: true }) }) {
     }),
   };
   const run = (options) =>
-    sendReminders({ db, messaging, now: NOW, send: true, log() {}, ...options });
+    sendReminders({
+      db,
+      messaging,
+      now: NOW,
+      send: true,
+      log() {},
+      ...options,
+    });
   return { run, sent, phones };
 }
 
@@ -69,6 +88,21 @@ test("reminds each phone once a day, and only if something is due", async () => 
   await run();
   await run();
   assert.deepEqual(sent, ["1", "2"]);
+});
+
+test("reminds of a deadline only the users who chose it", async () => {
+  const { run, sent } = setUp({
+    users: { a: { notifyDeadlines: ["fp"] }, b: {} },
+    phones: { "a/1": {}, "b/2": {} },
+    deadlines: {
+      fp: {
+        name: "FP Submission",
+        deadline: { toDate: () => new Date("2027-01-03T01:00:00Z") },
+      },
+    },
+  });
+  await run();
+  assert.deepEqual(sent, ["1"]);
 });
 
 test("a phone counts only for the user who registered it last", async () => {

@@ -4,13 +4,14 @@ import '/components/clero_loading.dart';
 import '/components/clero_sheet.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
+import '/home/deadline_reminders/chosen_deadlines.dart';
 import 'package:flutter/material.dart';
 import 'clero_notification.dart';
 import 'notification_dot.dart';
 import 'notifications_builder.dart';
 import 'seen_notifications.dart';
 
-/// Lists what the user has to act on.
+/// Lists what the user has to act on, and the deadline reminders they chose.
 class NotificationList extends StatefulWidget {
   const NotificationList({super.key});
 
@@ -41,21 +42,30 @@ class _NotificationListState extends State<NotificationList> {
   @override
   Widget build(BuildContext context) => NotificationsBuilder(
         builder: (context, notifications,
-            {required seen, required isComplete}) {
+            {required seen, required isComplete, required deadlines}) {
           if (seen != null) {
             _seenBefore ??= seen;
             _markAsSeen(notifications, seen, isComplete: isComplete);
           }
-          if (notifications.isEmpty) {
-            return isComplete ? const _EmptyState() : const CleroLoading();
+          if (notifications.isEmpty && !isComplete) {
+            return const CleroLoading();
           }
-          return CleroCard(
-            rows: [
-              for (final notification in notifications)
-                _NotificationRow(
-                  notification,
-                  isNew: _seenBefore?.contains(notification.key) == false,
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (notifications.isEmpty)
+                const _EmptyState()
+              else
+                CleroCard(
+                  rows: [
+                    for (final notification in notifications)
+                      _NotificationRow(
+                        notification,
+                        isNew: _seenBefore?.contains(notification.key) == false,
+                      ),
+                  ],
                 ),
+              ChosenDeadlines(deadlines: deadlines),
             ],
           );
         },
@@ -154,7 +164,7 @@ class _EmptyState extends StatelessWidget {
             const SizedBox(height: 8.0),
             Text(
               'When a date on your Home page needs your attention, you will '
-              'see it here.',
+              'see it here. To get notified about a deadline, tap it on Home.',
               textAlign: TextAlign.center,
               style: CleroText.help,
             ),

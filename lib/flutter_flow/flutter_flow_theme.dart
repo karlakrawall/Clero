@@ -175,26 +175,26 @@ abstract class CleroText {
         fontFeatures: _tabular,
       );
 
-  static TextStyle get pageTitle => _montserrat(28, FontWeight.w700, line: 34);
+  static TextStyle get pageTitle => _montserrat(24, FontWeight.w700, line: 30);
   static TextStyle get wordmark =>
-      _montserrat(22, FontWeight.w700).copyWith(color: CleroColors.violet);
-  static TextStyle get sectionTitle => _montserrat(18, FontWeight.w600);
-  static TextStyle get cardTitle => _montserrat(20, FontWeight.w600);
-  static TextStyle get sheetTitle => _montserrat(22, FontWeight.w600, line: 28);
+      _montserrat(20, FontWeight.w700).copyWith(color: CleroColors.violet);
+  static TextStyle get sectionTitle => _montserrat(15, FontWeight.w600);
+  static TextStyle get cardTitle => _montserrat(17, FontWeight.w600);
+  static TextStyle get sheetTitle => _montserrat(19, FontWeight.w600, line: 24);
   static TextStyle get deadlineDate =>
-      _montserrat(40, FontWeight.w700, line: 48);
-  static TextStyle get rowTitle => _manrope(17, FontWeight.w700, line: 24);
-  static TextStyle get body => _manrope(16, FontWeight.w500, line: 24);
-  static TextStyle get bodySemiBold => _manrope(16, FontWeight.w600, line: 24);
-  static TextStyle get bodyBold => _manrope(16, FontWeight.w700, line: 24);
-  static TextStyle get button => _manrope(17, FontWeight.w700);
-  static TextStyle get help => _manrope(15, FontWeight.w400, line: 22)
+      _montserrat(32, FontWeight.w700, line: 40);
+  static TextStyle get rowTitle => _manrope(15, FontWeight.w600, line: 22);
+  static TextStyle get body => _manrope(15, FontWeight.w500, line: 22);
+  static TextStyle get bodySemiBold => _manrope(15, FontWeight.w600, line: 22);
+  static TextStyle get bodyBold => _manrope(15, FontWeight.w700, line: 22);
+  static TextStyle get button => _manrope(16, FontWeight.w600);
+  static TextStyle get help => _manrope(14, FontWeight.w400, line: 20)
       .copyWith(color: CleroColors.slate);
   static TextStyle get caption =>
-      _manrope(14, FontWeight.w400).copyWith(color: CleroColors.slate);
-  static TextStyle get smallCaption => _manrope(13, FontWeight.w500, line: 18)
+      _manrope(13, FontWeight.w400).copyWith(color: CleroColors.slate);
+  static TextStyle get smallCaption => _manrope(12, FontWeight.w500, line: 16)
       .copyWith(color: CleroColors.slate);
-  static TextStyle get tabLabel => _manrope(12, FontWeight.w600);
+  static TextStyle get tabLabel => _manrope(11, FontWeight.w600);
 }
 
 class LightModeTheme extends FlutterFlowTheme {

@@ -149,7 +149,7 @@ class _ResultWidgetState extends State<ResultWidget> {
                 valueOrDefault<String>(widget.daysRemaining, 'INVALID'),
                 textAlign: TextAlign.center,
                 style: CleroText.bodySemiBold.copyWith(
-                  fontSize: 18.0,
+                  fontSize: 16.0,
                   color: CleroColors.lilacText,
                 ),
               ),

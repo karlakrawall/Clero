@@ -144,10 +144,10 @@ class CleroTabPage extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (top != null) ...[top!, const SizedBox(height: 20.0)],
+                  if (top != null) ...[top!, const SizedBox(height: 16.0)],
                   CleroColumns(
                     isSideBySide: _isSideBySide(context),
-                    gap: 20.0,
+                    gap: 16.0,
                     firstFlex: isSideWider ? 2 : 1,
                     secondFlex: isSideWider ? 3 : 1,
                     first: sections,

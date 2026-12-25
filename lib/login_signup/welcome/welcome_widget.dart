@@ -87,7 +87,7 @@ class _WelcomeWidgetState extends State<WelcomeWidget> {
                             'Clero',
                             style: CleroText.pageTitle.copyWith(
                               color: Colors.white,
-                              fontSize: 48.0,
+                              fontSize: 40.0,
                               height: 1.2,
                             ),
                           ),

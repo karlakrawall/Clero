@@ -128,7 +128,7 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
                       child: Text(
                         'Delete all',
                         style: CleroText.bodyBold.copyWith(
-                          fontSize: 15.0,
+                          fontSize: 14.0,
                           color: CleroColors.danger,
                         ),
                       ),
@@ -424,7 +424,7 @@ class _CategoryButton extends StatelessWidget {
                   // Small enough for the third button to show at the edge, so
                   // that people see that the row scrolls.
                   style: CleroText.bodyBold.copyWith(
-                    fontSize: 15.0,
+                    fontSize: 14.0,
                     color: isSelected ? Colors.white : CleroColors.ink,
                   ),
                 ),

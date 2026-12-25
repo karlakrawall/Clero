@@ -147,26 +147,84 @@ void main() {
     expect(top('ZRH – JFK'), lessThan(top('ZRH – BKK')));
   });
 
-  testWidgets('Flights is selected first, and each type has its own button',
+  testWidgets('Flights is selected first, and days are added on the page',
       (tester) async {
     await openSalaryPage(tester);
     expect(find.text('LAX'), findsOneWidget);
 
-    for (final (type, button) in [
-      ('Block hours', 'Add block hours'),
-      ('Sick days', 'Add sick days'),
-      ('RGC', 'Add 3 RGC days'),
+    for (final (type, id, duration) in [
+      ('Ground course', 'Course', '08:00'),
+      ('Sick days', 'Sick', '06:00'),
     ]) {
+      firestore.flights.clear();
       await tapText(tester, type);
-      expect(find.text(button), findsOneWidget);
       expect(find.text('LAX'), findsNothing);
-      // Every entry stays on the list, because all of them count.
-      expect(find.text('BKK'), findsOneWidget);
-    }
-    expect(firestore.flights, hasLength(2));
 
-    await tapText(tester, 'Add 3 RGC days');
-    expect(firestore.flights, hasLength(3));
+      // Nothing is added without a number of days.
+      await tapText(tester, 'Add');
+      await tester.enterText(find.byType(TextField), '0');
+      await tester.pump();
+      await tapText(tester, 'Add');
+      expect(firestore.flights, isEmpty);
+
+      await tester.enterText(find.byType(TextField), '2');
+      await tester.pump();
+      await tapText(tester, 'Add');
+      final entry = firestore.flights.values.single;
+      expect(entry['flight_id'], id);
+      expect(entry['destination'], '2');
+      expect(entry['duration'], duration);
+      // On the button and on the list.
+      expect(find.text(type), findsNWidgets(2));
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text,
+          isEmpty);
+    }
+
+    await tapText(tester, 'Cancel');
+    expect(find.text('LAX'), findsOneWidget);
+    expect(firestore.flights, hasLength(1));
+  });
+
+  testWidgets('the usual RGC is added with one tap', (tester) async {
+    await openSalaryPage(tester);
+    firestore.flights.clear();
+    await tapText(tester, 'Ground course');
+    await tapText(tester, 'RGC');
+
+    final entry = firestore.flights.values.single;
+    expect(entry['flight_id'], 'RGC');
+    expect(entry['destination'], '3');
+    expect(entry['duration'], '12:00');
+    // On the button and on the list.
+    expect(find.text('RGC'), findsNWidgets(2));
+  });
+
+  testWidgets('a flight with its block hours is added on the page',
+      (tester) async {
+    await openSalaryPage(tester);
+    firestore.flights.clear();
+    await tapText(tester, 'Block hours');
+    Future<void> enter(int field, String text) async {
+      await tester.enterText(find.byType(TextField).at(field), text);
+      await tester.pump();
+    }
+
+    await enter(0, 'zrh');
+    await enter(1, 'ham');
+    await tapText(tester, 'Add');
+    expect(firestore.flights, isEmpty);
+
+    await enter(2, '1');
+    await enter(3, '75');
+    await tapText(tester, 'Add');
+    expect(firestore.flights, isEmpty);
+
+    await enter(3, '5');
+    await tapText(tester, 'Add');
+    final entry = firestore.flights.values.single;
+    expect(entry['origin'], 'ZRH');
+    expect(entry['destination'], 'HAM');
+    expect(entry['duration'], '01:05');
   });
 
   testWidgets('"Delete all" still clears the list', (tester) async {

@@ -5,14 +5,31 @@ import 'package:flutter/material.dart';
 
 /// The kinds of working hours that can be added on the Earnings page.
 enum WorkingHoursType {
-  flights('Flights', 'Tap a destination to add a flight.'),
-  blockHours('Block hours', 'Add your block hours.'),
-  rgc('RGC', 'Add your RGC days.'),
-  sickDays('Sick days', 'Add the days you were sick.');
+  flights(
+    'Flights',
+    Icons.flight_rounded,
+    'Tap a destination to add a flight.',
+  ),
+  blockHours(
+    'Block hours',
+    Icons.schedule_rounded,
+    'Add your block hours above.',
+  ),
+  groundCourse(
+    'Ground course',
+    Icons.school_outlined,
+    'Add your course days above.',
+  ),
+  sickDays(
+    'Sick days',
+    Icons.sick_outlined,
+    'Add your sick days above.',
+  );
 
-  const WorkingHoursType(this.label, this.emptyText);
+  const WorkingHoursType(this.label, this.icon, this.emptyText);
 
   final String label;
+  final IconData icon;
 
   /// What to do while there are no entries yet.
   final String emptyText;

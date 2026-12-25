@@ -157,3 +157,16 @@ extension UserFlightsByDateAdded on List<UserFlightsRecord> {
             : a.compareTo(b),
       );
 }
+
+/// Entries that are a number of days instead of a flight.
+extension UserFlightsRecordDays on UserFlightsRecord {
+  static const _names = {
+    'RGC': 'RGC',
+    'Course': 'Ground course',
+    'Sick': 'Sick days',
+  };
+
+  bool get isDays => _names.containsKey(flightId);
+
+  String get daysName => _names[flightId] ?? '';
+}

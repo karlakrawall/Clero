@@ -14,10 +14,9 @@ import '/components/clero_tab_page.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/out_of_scope/modal_bottom_sheet_salary/modal_bottom_sheet_salary_widget.dart';
-import '/salary_calculator/modal_bottom_sheet_add_block_hours/modal_bottom_sheet_add_block_hours_widget.dart';
-import '/salary_calculator/modal_bottom_sheet_add_sick_days/modal_bottom_sheet_add_sick_days_widget.dart';
 import '/salary_calculator/salary_details_form.dart';
 import '/salary_calculator/salary_fields.dart';
+import '/salary_calculator/working_hours_form.dart';
 import '/custom_code/actions/index.dart' as actions;
 import '/index.dart';
 import 'package:flutter/material.dart';
@@ -39,6 +38,10 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
   late SalaryCalculationModel _model;
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
+
+  final _typeKeys = {
+    for (final type in WorkingHoursType.values) type: GlobalKey(),
+  };
 
   final _flightsStream = queryUserFlightsRecord(
     queryBuilder: (userFlightsRecord) =>
@@ -232,14 +235,15 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
               _buttonRow([
                 for (final type in WorkingHoursType.values)
                   _TypeButton(
+                    key: _typeKeys[type],
                     text: type.label,
+                    icon: type.icon,
                     isSelected: type == _model.workingHoursType,
-                    onTap: () =>
-                        safeSetState(() => _model.workingHoursType = type),
+                    onTap: () => _selectType(type),
                   ),
-              ], gap: 6.0),
+              ]),
               const SizedBox(height: 12.0),
-              _addButtons(),
+              _input(),
               if (flights == null)
                 const CleroLoading()
               else if (flights.isEmpty)
@@ -260,12 +264,23 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
     );
   }
 
+  void _selectType(WorkingHoursType type) {
+    safeSetState(() => _model.workingHoursType = type);
+    // Shows all of the selected type in the row that scrolls sideways.
+    final button = _typeKeys[type]!.currentContext;
+    final row = button == null ? null : Scrollable.maybeOf(button);
+    if (row != null && row.position.axis == Axis.horizontal) {
+      row.position.ensureVisible(
+        button!.findRenderObject()!,
+        alignment: 0.5,
+        duration: const Duration(milliseconds: 200),
+      );
+    }
+  }
+
   /// Adds entries of the selected type.
-  Widget _addButtons() {
-    Widget single(String text, VoidCallback onTap) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
-          child: _AddButton(text: text, onTap: onTap),
-        );
+  Widget _input() {
+    void cancel() => _selectType(WorkingHoursType.flights);
     return switch (_model.workingHoursType) {
       WorkingHoursType.flights => _buttonRow(
           [
@@ -277,41 +292,57 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
           ],
           minWidth: 96.0,
         ),
-      WorkingHoursType.blockHours => single(
-          'Add block hours',
-          () => _openSheet(ModalBottomSheetAddBlockHoursWidget()),
+      WorkingHoursType.blockHours => BlockHoursForm(onCancel: cancel),
+      WorkingHoursType.groundCourse => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: Row(
+                children: [
+                  const _AddButton(text: 'RGC', onTap: addRGC),
+                  const SizedBox(width: 12.0),
+                  Expanded(
+                    child: Text(
+                      'Adds 3 days with 12:00 block hours.',
+                      style: CleroText.caption,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16.0),
+            WorkingDaysForm(
+              key: const ValueKey(WorkingHoursType.groundCourse),
+              question: 'How many days was your course?',
+              entryId: 'Course',
+              hoursPerDay: groundCourseHoursPerDay,
+              onCancel: cancel,
+            ),
+          ],
         ),
-      WorkingHoursType.rgc => single('Add 3 RGC days', _addRGC),
-      WorkingHoursType.sickDays => single(
-          'Add sick days',
-          () => _openSheet(ModalBottomSheetAddSickDaysWidget()),
+      WorkingHoursType.sickDays => WorkingDaysForm(
+          key: const ValueKey(WorkingHoursType.sickDays),
+          question: 'How many paid days were you sick?',
+          entryId: 'Sick',
+          hoursPerDay: 3,
+          onCancel: cancel,
         ),
     };
   }
-
-  Future<void> _addRGC() =>
-      UserFlightsRecord.collection.doc().set(createUserFlightsRecordData(
-            flightId: 'RGC',
-            origin: 'RGC',
-            destination: '3',
-            duration: '12:00',
-            returnFlightId: 'X',
-            userId: currentUserUid,
-            addedAt: getCurrentTimestamp,
-          ));
 
   /// Scrolls sideways on a phone. A tablet has room for all [buttons], in
   /// columns of the same width if they have a [minWidth].
   Widget _buttonRow(
     List<Widget> buttons, {
     double? minWidth,
-    double gap = 8.0,
   }) {
+    const gap = 8.0;
     if (!isTabletSize(context)) {
       return SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
-        child: Row(children: buttons.divide(SizedBox(width: gap))),
+        child: Row(children: buttons.divide(const SizedBox(width: gap))),
       );
     }
     return Padding(
@@ -407,12 +438,15 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
 /// Selects a type of working hours.
 class _TypeButton extends StatelessWidget {
   const _TypeButton({
+    super.key,
     required this.text,
+    required this.icon,
     required this.onTap,
     required this.isSelected,
   });
 
   final String text;
+  final IconData icon;
   final VoidCallback onTap;
   final bool isSelected;
 
@@ -428,13 +462,20 @@ class _TypeButton extends StatelessWidget {
             onTap: onTap,
             child: Container(
               constraints: const BoxConstraints(minHeight: 48.0),
-              padding: const EdgeInsets.symmetric(horizontal: 10.0),
+              padding: const EdgeInsets.symmetric(horizontal: 12.0),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  Icon(
+                    icon,
+                    size: 20.0,
+                    color: isSelected ? Colors.white : CleroColors.violet,
+                  ),
+                  const SizedBox(width: 6.0),
                   Text(
                     text,
-                    // Small enough for all types to be seen without scrolling.
+                    // Small enough for the third type to show at the edge, so
+                    // that people see that the row scrolls.
                     style: CleroText.bodyBold.copyWith(
                       fontSize: 14.0,
                       color: isSelected ? Colors.white : CleroColors.ink,
@@ -489,7 +530,7 @@ class _AddButton extends StatelessWidget {
       );
 }
 
-/// One entry of the schedule: a flight, or a number of RGC or sick days.
+/// One entry of the schedule: a flight, or a number of course or sick days.
 class _ScheduleRow extends StatelessWidget {
   const _ScheduleRow({required this.entry});
 
@@ -497,15 +538,20 @@ class _ScheduleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDays = entry.flightId == 'RGC' || entry.flightId == 'Sick';
+    final isDays = entry.isDays;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 14.0),
       child: Row(
         children: [
-          _value(entry.origin, isDays ? null : 'start'),
+          if (!isDays) _value(entry.origin, 'start'),
           Expanded(
             child: isDays
-                ? const SizedBox.shrink()
+                // Smaller when large text leaves no room for it.
+                ? FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(entry.daysName, style: CleroText.bodyBold),
+                  )
                 : Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 6.0),
                     // Hidden when large text leaves no room for it.
@@ -545,12 +591,12 @@ class _ScheduleRow extends StatelessWidget {
     );
   }
 
-  Widget _value(String value, String? caption, {bool atEnd = false}) => Column(
+  Widget _value(String value, String caption, {bool atEnd = false}) => Column(
         crossAxisAlignment:
             atEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
         children: [
           Text(value, style: CleroText.bodyBold),
-          if (caption != null) Text(caption, style: CleroText.smallCaption),
+          Text(caption, style: CleroText.smallCaption),
         ],
       );
 }

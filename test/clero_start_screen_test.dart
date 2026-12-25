@@ -40,5 +40,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CleroStartScreen), findsOneWidget);
     expect(CleroStartScreen.duration, const Duration(seconds: 1));
+
+    await tester.pumpWidget(app(loading: false));
+    await tester.pumpAndSettle();
+    expect(find.byType(CleroStartScreen), findsNothing);
   });
 }

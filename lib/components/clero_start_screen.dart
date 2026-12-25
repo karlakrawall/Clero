@@ -94,14 +94,15 @@ class _CleroStartScreenState extends State<CleroStartScreen>
   /// Seconds since the start. Without motion, the finished picture is shown.
   final _seconds =
       ValueNotifier(CleroStartScreen._reduceMotion ? _finishedAt : 0.0);
-  late final Ticker _ticker = createTicker((elapsed) =>
-      _seconds.value = elapsed.inMicroseconds / Duration.microsecondsPerSecond);
+  late final Ticker _ticker;
 
   static const _finishedAt = 3.0;
 
   @override
   void initState() {
     super.initState();
+    _ticker = createTicker((elapsed) => _seconds.value =
+        elapsed.inMicroseconds / Duration.microsecondsPerSecond);
     if (!CleroStartScreen._reduceMotion) {
       _ticker.start();
     }
@@ -385,7 +386,9 @@ class _FlightPainter extends CustomPainter {
   void _paintPlane(Canvas canvas, Size size, double scale, double time) {
     // It comes in from the left, levels off, and leaves to the upper right.
     final arrived = _progress(time, 0.0, 1.7, Curves.easeOutCubic);
-    final left = Curves.easeInCubic.transform(leaving.value);
+    final left = CleroStartScreen._reduceMotion
+        ? 0.0
+        : Curves.easeInCubic.transform(leaving.value);
     final outside = size.width / 2 + 130.0 * scale;
     canvas
       ..save()

@@ -153,7 +153,7 @@ void main() {
     expect(find.text('LAX'), findsOneWidget);
 
     for (final (type, id, duration) in [
-      ('Ground course', 'Course', '08:00'),
+      ('Ground course', 'Course', '06:00'),
       ('Sick days', 'Sick', '06:00'),
     ]) {
       firestore.flights.clear();

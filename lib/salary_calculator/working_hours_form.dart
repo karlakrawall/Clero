@@ -173,15 +173,13 @@ class _WorkingDaysFormState extends State<WorkingDaysForm> {
       );
 }
 
-/// An RGC of three days counts as 12 block hours.
-const groundCourseHoursPerDay = 4;
-
-/// Adds the usual RGC of three days to the schedule.
+/// Adds the usual RGC to the schedule: three days that count as 12 block hours,
+/// more than the days of another ground course.
 Future<void> addRGC() => _addEntry(
       flightId: 'RGC',
       origin: 'RGC',
       destination: '3',
-      minutes: 3 * groundCourseHoursPerDay * 60,
+      minutes: 12 * 60,
     );
 
 Future<void> _addEntry({

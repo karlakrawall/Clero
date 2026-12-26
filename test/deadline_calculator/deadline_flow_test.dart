@@ -1,3 +1,4 @@
+import 'package:clero/components/clero_date_field.dart';
 import 'package:clero/deadline_calculator/result/result_widget.dart';
 import 'package:clero/nav_bar_pages/deadline_calculator/deadline_calculator_widget.dart';
 import 'package:flutter/material.dart';
@@ -92,10 +93,14 @@ void main() {
     expect(result['selectedDate'], '3/5/$year');
     expect(result['requestDeadline'], '19.02.$year');
 
-    // Cancelling the date picker keeps the date chosen before.
+    // Cancelling the date picker keeps the date chosen before. This time it is
+    // opened from the empty left end of the field instead of the icon.
     router.pop();
     await tester.pumpAndSettle();
-    await openDatePicker();
+    final field = find.descendant(
+        of: find.byType(CleroDateField), matching: find.byType(InkWell));
+    await tester.tapAt(tester.getTopLeft(field) + const Offset(6, 32));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(find.text('3/5/$year'), findsOneWidget);

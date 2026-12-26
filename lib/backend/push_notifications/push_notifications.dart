@@ -91,12 +91,22 @@ class PushNotifications {
     }
   }
 
+  // What isOn, turnOn or turnOff found last, and for which user.
+  (String uid, bool isOn)? _lastKnown;
+
+  /// The last answer of [isOn] for [uid], to show it right away. Null if it has
+  /// not been read since the app started.
+  bool? wasOn(String uid) => switch (_lastKnown) {
+        (final user, final isOn) when user == uid => isOn,
+        _ => null,
+      };
+
   Future<bool> isOn(String uid) async {
     final prefs = await SharedPreferences.getInstance();
-    if (prefs.getString(_userKey) != uid) {
-      return false;
-    }
-    return _isAllowed(await _messaging.getNotificationSettings());
+    final isOn = prefs.getString(_userKey) == uid &&
+        _isAllowed(await _messaging.getNotificationSettings());
+    _lastKnown = (uid, isOn);
+    return isOn;
   }
 
   /// Asks for permission and registers this phone. Returns false when the
@@ -108,12 +118,14 @@ class PushNotifications {
     await _register(uid);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_userKey, uid);
+    _lastKnown = (uid, true);
     return true;
   }
 
   Future<void> turnOff(String uid) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_userKey);
+    _lastKnown = (uid, false);
     await unregister(uid);
   }
 

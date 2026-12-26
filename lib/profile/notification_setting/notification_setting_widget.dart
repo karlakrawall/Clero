@@ -20,8 +20,10 @@ class NotificationSettingWidget extends StatefulWidget {
 }
 
 class _NotificationSettingWidgetState extends State<NotificationSettingWidget> {
-  bool _isOn = false;
-  bool _isBusy = true;
+  late bool _isOn = widget.notifications.wasOn(widget.uid) ?? false;
+  late bool _isLoaded = widget.notifications.wasOn(widget.uid) != null;
+  late bool _isBusy = !_isLoaded;
+  bool _wasChanged = false;
 
   @override
   void initState() {
@@ -36,11 +38,15 @@ class _NotificationSettingWidgetState extends State<NotificationSettingWidget> {
     } catch (e) {
       debugPrint('Reading the notification setting failed: $e');
     }
-    _finish(isOn);
+    // The user may have been faster.
+    if (!_wasChanged) {
+      _finish(isOn);
+    }
   }
 
   Future<void> _change(bool turnOn) async {
     setState(() {
+      _wasChanged = true;
       _isOn = turnOn;
       _isBusy = true;
     });
@@ -73,6 +79,7 @@ class _NotificationSettingWidgetState extends State<NotificationSettingWidget> {
     }
     setState(() {
       _isOn = isOn;
+      _isLoaded = true;
       _isBusy = false;
     });
     if (message != null) {
@@ -84,6 +91,8 @@ class _NotificationSettingWidgetState extends State<NotificationSettingWidget> {
 
   @override
   Widget build(BuildContext context) => CleroSwitchRow(
+        // Starts anew once the setting is loaded, instead of sliding to on.
+        key: ValueKey(_isLoaded),
         title: 'Notifications',
         value: _isOn,
         onChanged: _isBusy ? null : _change,

@@ -214,6 +214,54 @@ void main() {
       expect(store.saved, isEmpty);
     });
 
+    testWidgets('does not slide to on when the page opens', (tester) async {
+      Future<void> expectSteady() async {
+        // Off or not loaded yet, then on without anything in between.
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+            body: NotificationSettingWidget(notifications: push, uid: 'a'),
+          ),
+        ));
+        for (var frame = 0; frame < 5 && !isOn(tester); frame++) {
+          await tester.pump();
+        }
+        expect(isOn(tester), isTrue);
+        expect(tester.hasRunningAnimations, isFalse);
+      }
+
+      SharedPreferences.setMockInitialValues({
+        'push_notifications_user': 'a',
+        'push_notifications_token': 'token-1',
+      });
+      messaging.status = AuthorizationStatus.authorized;
+      await expectSteady();
+      expect(push.wasOn('a'), isTrue);
+      expect(push.wasOn('b'), isNull);
+
+      // From then on, it is on from the first frame.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: NotificationSettingWidget(notifications: push, uid: 'a'),
+        ),
+      ));
+      expect(isOn(tester), isTrue);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('opening the page never turns it on', (tester) async {
+      await push.turnOn('a');
+      await push.turnOff('a');
+      messaging.permissionRequests = 0;
+      await show(tester);
+      await tester.pumpWidget(const SizedBox());
+      await show(tester);
+      expect(isOn(tester), isFalse);
+      expect(messaging.permissionRequests, 0);
+      expect(store.saved, isEmpty);
+    });
+
     testWidgets('goes back off when notifications are blocked', (tester) async {
       messaging.answer = AuthorizationStatus.denied;
       await show(tester);

@@ -87,7 +87,7 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
           tab: CleroTab.earnings,
           sections: [
             CleroSection(
-              title: '1. Salary Specifications',
+              title: 'Salary Specifications',
               action: Row(
                 children: [
                   AuthUserStreamWidget(builder: (context) => _editButton()),
@@ -106,7 +106,7 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
           isSideWider: true,
           sideSections: [
             CleroSection(
-              title: '2. Working Hours',
+              title: 'Working Hours',
               action: flights == null || flights.isEmpty
                   ? null
                   : TextButton(

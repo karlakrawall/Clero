@@ -56,7 +56,7 @@ class _DeadlineCalculatorWidgetState extends State<DeadlineCalculatorWidget> {
       tab: CleroTab.deadlines,
       sections: [
         CleroSection(
-          title: '1. Request Type',
+          title: 'Request Type',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -87,7 +87,7 @@ class _DeadlineCalculatorWidgetState extends State<DeadlineCalculatorWidget> {
       ],
       sideSections: [
         CleroSection(
-          title: '2. Start Date',
+          title: 'Start Date',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

@@ -133,6 +133,7 @@ void main() {
     expect(FakeFirestore.updates, isEmpty);
     expect(push.turnedOn, isEmpty);
     await tap(tester, find.text('Save'));
+    await tap(tester, find.text('Switch on'));
     expect(sheet, findsNothing);
     expect(push.turnedOn, ['user-1']);
 
@@ -199,10 +200,11 @@ void main() {
     // It has no fixed next date.
     expect(find.text('Every month'), findsNothing);
     await tap(tester, find.text('Save'));
+    await tap(tester, find.text('Switch on'));
     // The choice still counts, for the list under the bell.
     expect(FakeFirestore.updates, hasLength(1));
     expect(sheet, findsNothing);
-    expect(find.textContaining('are blocked'), findsOneWidget);
+    expect(find.textContaining('Allow notifications'), findsOneWidget);
   });
 
   testWidgets('the sheet warns when notifications are off', (tester) async {

@@ -2,7 +2,9 @@ import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
 import '/components/clero_card.dart';
 import '/components/clero_switch_row.dart';
+import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
+import 'calculated_deadline.dart';
 import 'deadline_reminder.dart';
 
 /// The deadlines the user gets notified about, each with a switch to undo it.
@@ -21,10 +23,13 @@ class _ChosenDeadlinesState extends State<ChosenDeadlines> {
   /// in case it was a mistake.
   final _shown = <String, ReminderMode>{};
 
-  Future<void> _save(DeadlinesRecord deadline, ReminderMode? mode) async {
+  /// The same for the calculated deadlines, by their key.
+  final _shownCalculated = <String, CalculatedDeadline>{};
+
+  Future<void> _save(Future<void> Function() change) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await deadline.setReminder(mode);
+      await change();
     } catch (e) {
       debugPrint('Saving the reminder failed: $e');
       messenger
@@ -44,28 +49,39 @@ class _ChosenDeadlinesState extends State<ChosenDeadlines> {
         _shown[deadline.reference.id] = mode;
       }
     }
-    if (!widget.deadlines.any((it) => _shown.containsKey(it.reference.id))) {
+    for (final deadline in CalculatedDeadline.chosenBy(user)) {
+      _shownCalculated[deadline.key] = deadline;
+    }
+    final rows = [
+      for (final deadline in widget.deadlines)
+        if (_shown[deadline.reference.id] case final mode?)
+          CleroSwitchRow(
+            title: deadline.title,
+            caption: [
+              deadline.lastDay() ?? 'No new date yet',
+              if (deadline.repeatsMonthly) mode.title,
+            ].join(' · '),
+            value: deadline.reminderOf(user) != null,
+            onChanged: (isOn) =>
+                _save(() => deadline.setReminder(isOn ? mode : null)),
+          ),
+      for (final deadline in _shownCalculated.values)
+        CleroSwitchRow(
+          title: deadline.name,
+          // Can be more than a year ahead.
+          caption: DateFormat('EEEE, d MMMM y').format(deadline.day),
+          value: deadline.isChosenBy(user),
+          onChanged: (isOn) => _save(() => deadline.setReminder(isOn)),
+        ),
+    ];
+    if (rows.isEmpty) {
       return const SizedBox.shrink();
     }
     return Padding(
       padding: const EdgeInsets.only(top: 16.0),
       child: CleroSection(
         title: 'Your deadline reminders',
-        child: CleroCard(
-          rows: [
-            for (final deadline in widget.deadlines)
-              if (_shown[deadline.reference.id] case final mode?)
-                CleroSwitchRow(
-                  title: deadline.title,
-                  caption: [
-                    deadline.lastDay() ?? 'No new date yet',
-                    if (deadline.repeatsMonthly) mode.title,
-                  ].join(' · '),
-                  value: deadline.reminderOf(user) != null,
-                  onChanged: (isOn) => _save(deadline, isOn ? mode : null),
-                ),
-          ],
-        ),
+        child: CleroCard(rows: rows),
       ),
     );
   }

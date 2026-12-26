@@ -11,6 +11,7 @@ import '/components/clero_sheet.dart';
 import '/components/clero_switch_row.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import 'package:flutter/material.dart';
+import 'ask_for_notifications.dart';
 import 'deadline_reminder.dart';
 
 /// Shows a shared deadline and lets the user get notified before it.
@@ -45,7 +46,9 @@ class _DeadlineSheetState extends State<DeadlineSheet> {
     }
     try {
       if (!await push.isOn(currentUserUid)) {
-        _show('Notifications are off on this phone. Turn them on in Profile.');
+        _show(
+          'Notifications are off on this phone. Tap “Save” to switch them on.',
+        );
       }
     } catch (e) {
       debugPrint('Reading the notification setting failed: $e');
@@ -60,8 +63,8 @@ class _DeadlineSheetState extends State<DeadlineSheet> {
     const SheetEntryChanged().dispatch(context);
   }
 
-  /// Saves the choice and closes the sheet. If this phone can't show
-  /// notifications, the page below says so.
+  /// Saves the choice, closes the sheet, and asks for notifications if they are
+  /// off.
   Future<void> _save() async {
     final mode = _mode;
     if (mode != widget.deadline.reminderOf(currentUserDocument)) {
@@ -77,37 +80,12 @@ class _DeadlineSheetState extends State<DeadlineSheet> {
         return;
       }
     }
-    final problem = mode == null ? null : await _turnOnPush();
     if (!mounted) {
       return;
     }
-    final messenger = ScaffoldMessenger.of(context);
-    Navigator.pop(context);
-    if (problem != null) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(problem)));
-    }
-  }
-
-  /// Asks for permission, if the phone has not been asked yet. Returns what to
-  /// tell the user if it does not work.
-  Future<String?> _turnOnPush() async {
-    final push = widget.push;
-    if (push == null) {
-      return null;
-    }
-    try {
-      if (await push.isOn(currentUserUid) ||
-          await push.turnOn(currentUserUid)) {
-        return null;
-      }
-      return 'Your choice is saved, but notifications are blocked. Allow them '
-          'for Clero in your phone’s settings.';
-    } catch (e) {
-      debugPrint('Turning notifications on failed: $e');
-      return 'Your choice is saved, but notifications couldn’t be turned on. '
-          'Try again in Profile.';
+    final navigator = Navigator.of(context)..pop();
+    if (mode != null) {
+      await askForNotifications(navigator.context, widget.push);
     }
   }
 

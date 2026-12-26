@@ -4,6 +4,8 @@ import '/components/clero_button.dart';
 import '/components/clero_text_field.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
+import '/salary_calculator/entry_saved.dart';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -39,20 +41,21 @@ class _BlockHoursFormState extends State<BlockHoursForm> {
       _minutes.number < 60 &&
       _hours.number * 60 + _minutes.number > 0;
 
-  Future<void> _add() async {
-    await _addEntry(
+  Future<bool> _add() async {
+    final isAdded = await _addEntry(
       flightId: 'X–Y',
       origin: _from.text,
       destination: _to.text,
       minutes: _hours.number * 60 + _minutes.number,
     );
-    if (mounted) {
+    if (isAdded && mounted) {
       setState(() {
         for (final field in _fields) {
           field.controller.clear();
         }
       });
     }
+    return isAdded;
   }
 
   @override
@@ -140,16 +143,17 @@ class _WorkingDaysFormState extends State<WorkingDaysForm> {
     super.dispose();
   }
 
-  Future<void> _add() async {
-    await _addEntry(
+  Future<bool> _add() async {
+    final isAdded = await _addEntry(
       flightId: widget.entryId,
       origin: widget.entryId,
       destination: '${_days.number}',
       minutes: _days.number * _blockHoursPerDay * 60,
     );
-    if (mounted) {
+    if (isAdded && mounted) {
       setState(_days.controller.clear);
     }
+    return isAdded;
   }
 
   @override
@@ -175,14 +179,15 @@ class _WorkingDaysFormState extends State<WorkingDaysForm> {
 const _blockHoursPerDay = 3;
 
 /// Adds the usual RGC of three days to the schedule.
-Future<void> addRGC() => _addEntry(
+Future<bool> addRGC() => _addEntry(
       flightId: 'RGC',
       origin: 'RGC',
       destination: '3',
       minutes: 3 * _blockHoursPerDay * 60,
     );
 
-Future<void> _addEntry({
+/// Returns whether the entry was added.
+Future<bool> _addEntry({
   required String flightId,
   required String origin,
   required String destination,
@@ -190,15 +195,16 @@ Future<void> _addEntry({
 }) {
   FocusManager.instance.primaryFocus?.unfocus();
   String twoDigits(int number) => '$number'.padLeft(2, '0');
-  return UserFlightsRecord.collection.doc().set(createUserFlightsRecordData(
-        flightId: flightId,
-        origin: origin,
-        destination: destination,
-        duration: '${twoDigits(minutes ~/ 60)}:${twoDigits(minutes % 60)}',
-        returnFlightId: 'X',
-        userId: currentUserUid,
-        addedAt: getCurrentTimestamp,
-      ));
+  return isEntrySaved(
+      UserFlightsRecord.collection.doc().set(createUserFlightsRecordData(
+            flightId: flightId,
+            origin: origin,
+            destination: destination,
+            duration: '${twoDigits(minutes ~/ 60)}:${twoDigits(minutes % 60)}',
+            returnFlightId: 'X',
+            userId: currentUserUid,
+            addedAt: getCurrentTimestamp,
+          )));
 }
 
 class _Field {
@@ -215,8 +221,8 @@ class _Field {
 }
 
 /// The [children] with "Cancel" and "Add" below. "Add" is grey without
-/// [onAdd].
-class _FormFrame extends StatelessWidget {
+/// [onAdd], and says "Added" for a moment when [onAdd] worked.
+class _FormFrame extends StatefulWidget {
   const _FormFrame({
     required this.onCancel,
     required this.onAdd,
@@ -224,8 +230,35 @@ class _FormFrame extends StatelessWidget {
   });
 
   final VoidCallback onCancel;
-  final Future<void> Function()? onAdd;
+  final Future<bool> Function()? onAdd;
   final List<Widget> children;
+
+  @override
+  State<_FormFrame> createState() => _FormFrameState();
+}
+
+class _FormFrameState extends State<_FormFrame> {
+  Timer? _added;
+
+  @override
+  void dispose() {
+    _added?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _add() async {
+    final isAdded = await widget.onAdd!();
+    if (!mounted) {
+      return;
+    }
+    if (!isAdded) {
+      showEntryNotAdded(context);
+      return;
+    }
+    _added?.cancel();
+    setState(() => _added =
+        Timer(entryAddedDuration, () => setState(() => _added = null)));
+  }
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -233,7 +266,7 @@ class _FormFrame extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final child in children) ...[
+            for (final child in widget.children) ...[
               child,
               const SizedBox(height: 16.0),
             ],
@@ -242,14 +275,28 @@ class _FormFrame extends StatelessWidget {
                 Expanded(
                   child: CleroButton.soft(
                     text: 'Cancel',
-                    onPressed: () async => onCancel(),
+                    onPressed: () async => widget.onCancel(),
                     showSpinner: false,
                   ),
                 ),
                 const SizedBox(width: 12.0),
                 Expanded(
                   flex: 2,
-                  child: CleroButton(text: 'Add', onPressed: onAdd),
+                  // Back to "Add" as soon as the next entry is filled in.
+                  child: _added != null && widget.onAdd == null
+                      ? Semantics(
+                          liveRegion: true,
+                          child: CleroButton(
+                            text: 'Added',
+                            icon: Icons.check_rounded,
+                            onPressed: () async {},
+                            showSpinner: false,
+                          ),
+                        )
+                      : CleroButton(
+                          text: 'Add',
+                          onPressed: widget.onAdd == null ? null : _add,
+                        ),
                 ),
               ],
             ),

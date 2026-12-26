@@ -1,3 +1,4 @@
+import '/components/clero_loader.dart';
 import '/components/clero_loading.dart';
 import '/components/clero_navigation.dart';
 import '';
@@ -13,11 +14,13 @@ import '/components/clero_sheet.dart';
 import '/components/clero_tab_page.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
+import '/salary_calculator/entry_saved.dart';
 import '/salary_calculator/hourly_rates_form.dart';
 import '/salary_calculator/payslip_info_sheet.dart';
 import '/salary_calculator/working_hours_form.dart';
 import '/custom_code/actions/index.dart' as actions;
 import '/index.dart';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'salary_calculation_model.dart';
 export 'salary_calculation_model.dart';
@@ -281,7 +284,7 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
             for (final airport in _airports)
               _AddButton(
                 text: airport,
-                onTap: () => actions.addUserFlights(currentUserUid, airport),
+                onAdd: () => actions.addUserFlights(currentUserUid, airport),
               ),
           ],
           minWidth: 96.0,
@@ -290,7 +293,9 @@ class _SalaryCalculationWidgetState extends State<SalaryCalculationWidget> {
       WorkingHoursType.groundCourse => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buttonRow(const [_AddButton(text: 'RGC', onTap: addRGC)]),
+            _buttonRow(const [
+              _AddButton(text: 'RGC', addedText: 'RGC added', onAdd: addRGC),
+            ]),
             const SizedBox(height: 16.0),
             WorkingDaysForm(
               key: const ValueKey(WorkingHoursType.groundCourse),
@@ -462,23 +467,70 @@ class _TypeButton extends StatelessWidget {
       );
 }
 
-/// Adds an entry to the schedule, such as a flight to an airport.
-class _AddButton extends StatelessWidget {
-  const _AddButton({required this.text, required this.onTap});
+/// Adds an entry to the schedule, such as a flight to an airport. It is violet
+/// with a check mark for a moment afterwards, because the list with the new
+/// entry can be out of view.
+class _AddButton extends StatefulWidget {
+  const _AddButton({required this.text, this.addedText, required this.onAdd});
 
   final String text;
-  final VoidCallback onTap;
+
+  /// Instead of [text] when the entry was added.
+  final String? addedText;
+
+  /// Returns whether the entry was added.
+  final Future<bool> Function() onAdd;
 
   @override
-  Widget build(BuildContext context) => Material(
-        color: CleroColors.surface,
+  State<_AddButton> createState() => _AddButtonState();
+}
+
+class _AddButtonState extends State<_AddButton> {
+  bool _isBusy = false;
+  Timer? _added;
+
+  @override
+  void dispose() {
+    _added?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _add() async {
+    setState(() => _isBusy = true);
+    final isAdded = await widget.onAdd();
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _isBusy = false;
+      if (isAdded) {
+        _added = Timer(entryAddedDuration, () => setState(() => _added = null));
+      }
+    });
+    if (!isAdded) {
+      showEntryNotAdded(context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isAdded = _added != null;
+    return Semantics(
+      liveRegion: isAdded,
+      label: isAdded ? 'Added' : null,
+      child: Material(
+        color: isAdded ? CleroColors.violet : CleroColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14.0),
-          side: const BorderSide(color: CleroColors.airportBorder, width: 1.5),
+          side: BorderSide(
+            color: isAdded ? CleroColors.violet : CleroColors.airportBorder,
+            width: 1.5,
+          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: onTap,
+          // A second tap in this time would add the same entry again.
+          onTap: _isBusy || isAdded ? null : _add,
           child: Container(
             constraints: const BoxConstraints(minHeight: 48.0),
             padding: const EdgeInsets.fromLTRB(11.0, 0.0, 14.0, 0.0),
@@ -486,21 +538,27 @@ class _AddButton extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(
-                  Icons.add_rounded,
-                  size: 24.0,
-                  color: CleroColors.violet,
-                ),
+                if (_isBusy)
+                  const CleroLoader(size: 24.0)
+                else
+                  Icon(
+                    isAdded ? Icons.check_rounded : Icons.add_rounded,
+                    size: 24.0,
+                    color: isAdded ? Colors.white : CleroColors.violet,
+                  ),
                 const SizedBox(width: 6.0),
                 Text(
-                  text,
-                  style: CleroText.bodySemiBold,
+                  isAdded ? widget.addedText ?? widget.text : widget.text,
+                  style: CleroText.bodySemiBold
+                      .copyWith(color: isAdded ? Colors.white : null),
                 ),
               ],
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
 }
 
 /// One entry of the schedule: a flight, or a number of course or sick days.

@@ -5,10 +5,13 @@ import '/flutter_flow/flutter_flow_util.dart';
 import 'index.dart'; // Imports other custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart';
+import '/salary_calculator/entry_saved.dart';
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
-Future<void> addUserFlights(String userId, String destination) async {
+/// Adds the flight to [destination] and the flight back. Returns whether that
+/// worked.
+Future<bool> addUserFlights(String userId, String destination) async {
   final firestore = FirebaseFirestore.instance;
 
   try {
@@ -21,7 +24,7 @@ Future<void> addUserFlights(String userId, String destination) async {
 
     if (flightQuery.docs.isEmpty) {
       print("⚠️ No flight data found for $destination");
-      return;
+      return false;
     }
 
     final flightData = flightQuery.docs.first.data();
@@ -35,13 +38,13 @@ Future<void> addUserFlights(String userId, String destination) async {
 
     if (returnFlightQuery.docs.isEmpty) {
       print("⚠️ No return flight found for $returnFlightId");
-      return;
+      return false;
     }
 
     final returnFlightData = returnFlightQuery.docs.first.data();
 
     // ✅ Step 3: Add Departure Flight to `user_flights`
-    await firestore.collection('user_flights').add({
+    final departure = firestore.collection('user_flights').add({
       'user_id': userId,
       'flight_id': flightData['flight_id'],
       'destination': flightData['destination'],
@@ -51,7 +54,7 @@ Future<void> addUserFlights(String userId, String destination) async {
     });
 
     // ✅ Step 4: Add Return Flight to `user_flights`
-    await firestore.collection('user_flights').add({
+    final arrival = firestore.collection('user_flights').add({
       'user_id': userId,
       'flight_id': returnFlightData['flight_id'],
       'destination': returnFlightData['destination'],
@@ -59,8 +62,10 @@ Future<void> addUserFlights(String userId, String destination) async {
       'duration': returnFlightData['duration'],
       'added_at': Timestamp.now(),
     });
+    return await isEntrySaved(Future.wait([departure, arrival]));
   } catch (e) {
     print("❌ Error adding flights: $e");
+    return false;
   }
 }
 

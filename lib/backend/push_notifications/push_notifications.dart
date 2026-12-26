@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Whether this build offers push notifications at all. It is off unless the
@@ -92,11 +93,14 @@ class PushNotifications {
   }
 
   // What isOn, turnOn or turnOff found last, and for which user.
-  (String uid, bool isOn)? _lastKnown;
+  final _lastKnown = ValueNotifier<(String uid, bool isOn)?>(null);
+
+  /// Tells when [wasOn] may have changed.
+  Listenable get changes => _lastKnown;
 
   /// The last answer of [isOn] for [uid], to show it right away. Null if it has
   /// not been read since the app started.
-  bool? wasOn(String uid) => switch (_lastKnown) {
+  bool? wasOn(String uid) => switch (_lastKnown.value) {
         (final user, final isOn) when user == uid => isOn,
         _ => null,
       };
@@ -105,7 +109,7 @@ class PushNotifications {
     final prefs = await SharedPreferences.getInstance();
     final isOn = prefs.getString(_userKey) == uid &&
         _isAllowed(await _messaging.getNotificationSettings());
-    _lastKnown = (uid, isOn);
+    _lastKnown.value = (uid, isOn);
     return isOn;
   }
 
@@ -118,14 +122,35 @@ class PushNotifications {
     await _register(uid);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_userKey, uid);
-    _lastKnown = (uid, true);
+    _lastKnown.value = (uid, true);
     return true;
+  }
+
+  AppLifecycleListener? _returnFromSettings;
+
+  /// Waits until the user comes back from the settings of the phone, and turns
+  /// notifications on if they allowed them there.
+  void turnOnWhenAllowed(String uid) {
+    _returnFromSettings?.dispose();
+    _returnFromSettings = AppLifecycleListener(
+      onResume: () async {
+        _returnFromSettings?.dispose();
+        _returnFromSettings = null;
+        try {
+          if (_isAllowed(await _messaging.getNotificationSettings())) {
+            await turnOn(uid);
+          }
+        } catch (e) {
+          debugPrint('Push registration failed: $e');
+        }
+      },
+    );
   }
 
   Future<void> turnOff(String uid) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_userKey);
-    _lastKnown = (uid, false);
+    _lastKnown.value = (uid, false);
     await unregister(uid);
   }
 

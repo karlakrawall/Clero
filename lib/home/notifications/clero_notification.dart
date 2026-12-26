@@ -2,6 +2,7 @@ import '/backend/backend.dart';
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/flutter_flow/flutter_flow_util.dart';
 import '/home/aircraft_type.dart';
+import '/home/deadline_reminders/calculated_deadline.dart';
 import '/home/deadline_reminders/deadline_reminder.dart';
 import '/home/modal_bottom_sheet_add_medical_date/modal_bottom_sheet_add_medical_date_widget.dart';
 import '/home/modal_bottom_sheet_add_r_g_c/modal_bottom_sheet_add_r_g_c_widget.dart';
@@ -63,13 +64,17 @@ const _documentReminderDays = [30, 3];
 final _format = DateFormat('dd.MM.yyyy');
 
 /// Everything that is red on Home or has expired, the most urgent first. Of the
-/// shared [deadlines], only those the user chose.
+/// shared [deadlines] and the calculated ones, only those the user chose.
 List<CleroNotification> notificationsFor(
   UsersRecord? user,
   List<DeadlinesRecord> deadlines, {
   DateTime? now,
 }) {
   final today = now ?? DateTime.now();
+  final chosen = [
+    for (final deadline in deadlines)
+      if (deadline.reminderOf(user, now: today) != null) deadline,
+  ];
   return [
     if (user != null) ...[
       for (final aircraft in AircraftType.values)
@@ -98,9 +103,18 @@ List<CleroNotification> notificationsFor(
       for (final document in TravelDocument.values)
         _renewal(today, document, document.validUntil(user)),
     ],
-    for (final deadline in deadlines)
-      if (deadline.reminderOf(user, now: today) != null)
-        _deadline(today, deadline),
+    for (final record in chosen)
+      if (record.deadline case final day?)
+        _deadline(today, id: record.reference.id, name: record.title, day: day),
+    for (final calculated in CalculatedDeadline.chosenBy(user, now: today))
+      // It may be one of the shared deadlines.
+      if (!chosen.any((record) => _isSame(record, calculated)))
+        _deadline(
+          today,
+          id: calculated.key,
+          name: calculated.name,
+          day: calculated.day,
+        ),
   ].nonNulls.toList()
     ..sort((a, b) => a.due.compareTo(b.due));
 }
@@ -220,21 +234,28 @@ CleroNotification? _renewal(
   );
 }
 
-CleroNotification? _deadline(DateTime today, DeadlinesRecord record) {
-  final deadline = record.deadline;
-  if (deadline == null) {
-    return null;
-  }
-  final daysLeft = _daysBetween(today, deadline);
+bool _isSame(DeadlinesRecord record, CalculatedDeadline calculated) =>
+    CalculatedDeadline.nameKeyOf(record.title) ==
+        CalculatedDeadline.nameKeyOf(calculated.name) &&
+    record.deadline != null &&
+    _daysBetween(record.deadline!, calculated.day) == 0;
+
+CleroNotification? _deadline(
+  DateTime today, {
+  required String id,
+  required String name,
+  required DateTime day,
+}) {
+  final daysLeft = _daysBetween(today, day);
   if (daysLeft < 0 || daysLeft > _deadlineDays) {
     return null;
   }
   return CleroNotification(
-    key: '${record.reference.id} ${_format.format(deadline)}',
+    key: '$id ${_format.format(day)}',
     icon: Icons.event_rounded,
-    title: record.title,
-    text: 'The last day is ${DateFormat('EEEE, d MMMM').format(deadline)}.',
-    due: DateTime(deadline.year, deadline.month, deadline.day),
+    title: name,
+    text: 'The last day is ${DateFormat('EEEE, d MMMM').format(day)}.',
+    due: DateTime(day.year, day.month, day.day),
     daysLeft: daysLeft,
   );
 }

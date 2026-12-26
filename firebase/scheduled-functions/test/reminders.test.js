@@ -87,6 +87,23 @@ test("reminds once only before the date that was chosen", () => {
   assert.deepEqual(due("2026-12-08T01:00:00Z"), []);
 });
 
+test("reminds of a calculated deadline, but not twice", () => {
+  const user = {
+    calculatedDeadlines: {
+      a: { name: "Long-term Freeday", day: "08.01.2027" },
+      b: { name: "Flight Request", day: "19.01.2027" },
+    },
+  };
+  assert.deepEqual(titles(user, "2027-01-05"), ["Long-term Freeday in 3 days"]);
+  assert.deepEqual(titles(user, "2027-01-16"), ["Flight Request in 3 days"]);
+  assert.deepEqual(titles(user, "2027-01-06"), []);
+  // The shared deadline is the same one.
+  user.notifyDeadlines = { free: "monthly" };
+  assert.deepEqual(titles(user, "2027-01-05", [FREE_DAY]), [
+    "Long-term free day in 3 days",
+  ]);
+});
+
 test("reminds of the recency 3 days before its FP deadline", () => {
   const user = {
     notifyDeadlines: { fp: "monthly" },

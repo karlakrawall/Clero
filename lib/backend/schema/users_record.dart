@@ -236,6 +236,13 @@ class UsersRecord extends FirestoreRecord {
   Map<String, dynamic> get notifyDeadlines => _notifyDeadlines ?? const {};
   bool hasNotifyDeadlines() => _notifyDeadlines != null;
 
+  // "calculatedDeadlines" field: the results of the deadline calculator that
+  // the user gets notified about, each with a "name" and a "day" (dd.MM.yyyy).
+  Map<String, dynamic>? _calculatedDeadlines;
+  Map<String, dynamic> get calculatedDeadlines =>
+      _calculatedDeadlines ?? const {};
+  bool hasCalculatedDeadlines() => _calculatedDeadlines != null;
+
   void _initializeFields() {
     _email = snapshotData['email'] as String?;
     _displayName = snapshotData['display_name'] as String?;
@@ -283,6 +290,8 @@ class UsersRecord extends FirestoreRecord {
     _passportDeadline = snapshotData['passportDeadline'] as String?;
     _visaDeadline = snapshotData['visaDeadline'] as String?;
     _notifyDeadlines = snapshotData['notifyDeadlines'] as Map<String, dynamic>?;
+    _calculatedDeadlines =
+        snapshotData['calculatedDeadlines'] as Map<String, dynamic>?;
   }
 
   static CollectionReference get collection =>
@@ -419,7 +428,7 @@ class UsersRecordDocumentEquality implements Equality<UsersRecord> {
 
   @override
   bool equals(UsersRecord? e1, UsersRecord? e2) {
-    const mapEquality = MapEquality();
+    const mapEquality = DeepCollectionEquality();
     return e1?.email == e2?.email &&
         e1?.displayName == e2?.displayName &&
         e1?.uid == e2?.uid &&
@@ -463,7 +472,8 @@ class UsersRecordDocumentEquality implements Equality<UsersRecord> {
         e1?.medicalDate == e2?.medicalDate &&
         e1?.passportDeadline == e2?.passportDeadline &&
         e1?.visaDeadline == e2?.visaDeadline &&
-        mapEquality.equals(e1?.notifyDeadlines, e2?.notifyDeadlines);
+        mapEquality.equals(e1?.notifyDeadlines, e2?.notifyDeadlines) &&
+        mapEquality.equals(e1?.calculatedDeadlines, e2?.calculatedDeadlines);
   }
 
   @override
@@ -511,7 +521,8 @@ class UsersRecordDocumentEquality implements Equality<UsersRecord> {
         e?.medicalDate,
         e?.passportDeadline,
         e?.visaDeadline,
-        const MapEquality().hash(e?.notifyDeadlines)
+        const DeepCollectionEquality().hash(e?.notifyDeadlines),
+        const DeepCollectionEquality().hash(e?.calculatedDeadlines)
       ]);
 
   @override

@@ -149,6 +149,33 @@ void main() {
     expect(await push.isOn('b'), isFalse);
   });
 
+  testWidgets('they turn on when the user allowed them in the settings',
+      (tester) async {
+    Future<void> comeBack() async {
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pumpAndSettle();
+    }
+
+    messaging.status = AuthorizationStatus.denied;
+    push.turnOnWhenAllowed('a');
+    await comeBack();
+    expect(store.saved, isEmpty);
+
+    push.turnOnWhenAllowed('a');
+    messaging.status = AuthorizationStatus.authorized;
+    await comeBack();
+    expect(store.saved, {'a/token-1'});
+  });
+
   test('turning them off removes the phone', () async {
     await push.turnOn('a');
     await push.turnOff('a');

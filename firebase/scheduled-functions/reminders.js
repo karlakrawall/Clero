@@ -104,6 +104,24 @@ function isChosen(choice, date) {
   return Math.abs(date - choice.toDate()) < SAME_DEADLINE_DAYS * 86400000;
 }
 
+/**
+ * The names of the calculated deadlines that are 3 days away. The user chose
+ * them on the result page of the deadline calculator, see
+ * calculated_deadline.dart.
+ */
+function dueCalculated(user, today) {
+  return Object.values(user.calculatedDeadlines ?? {})
+    .filter(({ day }) => {
+      const date = parseDate(day);
+      return date && daysBetween(today, date) === DEADLINE_DAYS;
+    })
+    .map(({ name }) => name)
+    .sort();
+}
+
+/** The same for "Short-term Freeday" and "Short-term free day". */
+const nameKey = (name) => name.toLowerCase().replace(/[^a-z]/g, "");
+
 function deadlineReminder(names, today) {
   if (names.length === 0) return [];
   const last = new Date(asUtc(today) + DEADLINE_DAYS * 86400000);
@@ -175,9 +193,16 @@ function renewalReminder(validUntil, today, title, rule) {
  * those the user chose in the app are used.
  */
 function remindersFor(user, deadlines, today) {
-  const names = deadlines
+  const shared = deadlines
     .filter(({ id, date }) => isChosen(user.notifyDeadlines?.[id], date))
     .map(({ name }) => name);
+  // A calculated deadline may be one of the shared ones.
+  const names = [
+    ...shared,
+    ...dueCalculated(user, today).filter(
+      (name) => !shared.some((other) => nameKey(other) === nameKey(name)),
+    ),
+  ];
   const recency = recencyReminder(user, today);
   // The recency reminder already names the FP deadline.
   const others =

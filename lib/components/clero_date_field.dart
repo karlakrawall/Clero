@@ -3,7 +3,7 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
 
-/// A white field that shows [date], with a calendar button that calls [onPick].
+/// A white field that shows [date]. A tap anywhere on it calls [onPick].
 class CleroDateField extends StatefulWidget {
   const CleroDateField({
     super.key,
@@ -42,53 +42,53 @@ class _CleroDateFieldState extends State<CleroDateField> {
               padding: const EdgeInsets.fromLTRB(4.0, 0.0, 4.0, 8.0),
               child: Text(widget.label!, style: CleroText.bodySemiBold),
             ),
-          Container(
-            constraints: const BoxConstraints(minHeight: 64.0),
-            padding: const EdgeInsets.fromLTRB(16.0, 10.0, 10.0, 10.0),
-            decoration: BoxDecoration(
+          Semantics(
+            button: true,
+            label: 'Open calendar',
+            child: Material(
               color: CleroColors.surface,
               borderRadius: BorderRadius.circular(16.0),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    dateTimeFormat("d/M/y", widget.date),
-                    style: CleroText.body,
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: widget.onPick,
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 64.0),
+                  padding: const EdgeInsets.fromLTRB(16.0, 10.0, 10.0, 10.0),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          dateTimeFormat("d/M/y", widget.date),
+                          style: CleroText.body,
+                        ),
+                      ),
+                      _calendarIcon(),
+                    ],
                   ),
                 ),
-                _calendarButton(),
-              ],
+              ),
             ),
           ),
         ],
       );
 
-  Widget _calendarButton() => Semantics(
-        button: true,
-        label: 'Open calendar',
-        child: Material(
+  Widget _calendarIcon() => Container(
+        width: 44.0,
+        height: 44.0,
+        decoration: BoxDecoration(
           color: CleroColors.violetTint,
           borderRadius: BorderRadius.circular(12.0),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: widget.onPick,
-            child: SizedBox(
-              width: 44.0,
-              height: 44.0,
-              child: Center(
-                child: Container(
-                  width: 24.0,
-                  height: 24.0,
-                  decoration: const BoxDecoration(
-                    image: DecorationImage(
-                      fit: BoxFit.cover,
-                      image: AssetImage('assets/images/calendar_month.png'),
-                      colorFilter:
-                          ColorFilter.mode(CleroColors.violet, BlendMode.srcIn),
-                    ),
-                  ),
-                ),
+        ),
+        child: Center(
+          child: Container(
+            width: 24.0,
+            height: 24.0,
+            decoration: const BoxDecoration(
+              image: DecorationImage(
+                fit: BoxFit.cover,
+                image: AssetImage('assets/images/calendar_month.png'),
+                colorFilter:
+                    ColorFilter.mode(CleroColors.violet, BlendMode.srcIn),
               ),
             ),
           ),
